@@ -458,6 +458,9 @@
     .tier-hit-line strong { align-self: flex-end; color: var(--text); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .tier-hit-cell { vertical-align: top; }
     .cycle-payable { color: var(--primary); font-size: 12px; }
+    .fx-note { margin-top: 2px; color: var(--text-3); font-size: 10px; line-height: 1.35; white-space: nowrap; }
+    .th-note { display: block; color: var(--text-3); font-size: 10px; font-weight: 400; line-height: 1.3; }
+    .amount-unit { margin-left: 6px; color: var(--text-3); font-size: 11px; font-weight: 400; }
     .daily-channel-modal { width: min(1040px, 94vw); }
     .tier-cumulative-card { padding-bottom: 20px; }
     .tier-cumulative-card .card-head { margin-bottom: 12px; }
@@ -756,6 +759,28 @@
         cost: costs[index]
       }));
     }
+    function cycleFxRate(script, index) {
+      if (script.settlementCurrency !== '人民币') return 1;
+      const base = 7.05 + index * 0.041;
+      const noise = Math.sin((index + 2) * 2.1) * 0.032;
+      return Math.round((base + noise) * 10000) / 10000;
+    }
+    function tierCumulativeGross(rule, cumChannel) {
+      const tier = rule.tierKey ? TIERS[rule.tierKey] : null;
+      const limits = TIER_BOUNDS[rule.tierKey] || [];
+      if (!tier) return 0;
+      if (rule.mode === 'tiered') {
+        let total = 0;
+        limits.forEach(([low, high], index) => {
+          const segment = Math.max(0, Math.min(cumChannel.actual, high) - Math.max(0, low));
+          total += segment * (parseFloat(tier.rows[index].value) / 100);
+        });
+        return total;
+      }
+      let index = 0;
+      limits.forEach(([low], itemIndex) => { if (cumChannel.actual >= low) index = itemIndex; });
+      return moneyValue(tier.rows[index].value);
+    }
     function generateScript(config) {
       const script = { ...config };
       script.totalCost = config.production + config.other + config.translation;
@@ -794,7 +819,9 @@
         days.push({ date, channels, metrics });
       }
       script.days = days;
-      let previousGross = 0;
+      let lossCarry = 0;
+      let costRemaining = script.totalCost;
+      const previousTierGross = {};
       script.cycles = ranges.map((range, index) => {
         const ownDays = days.filter(day => day.date >= range.start && day.date <= range.end);
         const cumulativeDays = days.filter(day => day.date <= range.end);
@@ -802,13 +829,42 @@
         const cumulativeData = sumDays(cumulativeDays);
         const cumulative = cumulativeData.metrics;
         const cumulativeChannels = cumulativeData.channels;
-        own.metrics.profit = own.metrics.revenue - own.metrics.media - (index === 0 ? script.totalCost : 0);
+        const ownChannelMap = new Map(own.channels.map(channel => [channel.name, channel]));
+        let periodGross = 0;
+        let periodCost = 0;
+        script.rules.forEach((rule, ruleIndex) => {
+          const channel = ownChannelMap.get(rule.channel) || { name: rule.channel, ...emptyMetrics() };
+          const cumChannel = cumulativeChannels.find(item => item.name === rule.channel) || { name: rule.channel, ...emptyMetrics() };
+          if (rule.mode === 'profit') {
+            let net = channel.revenue - channel.media;
+            if (costRemaining > 0) { net -= costRemaining; periodCost += costRemaining; costRemaining = 0; }
+            if (net < 0) {
+              lossCarry += -net;
+            } else if (lossCarry > 0) {
+              const used = Math.min(lossCarry, net);
+              net -= used;
+              lossCarry -= used;
+            }
+            own.metrics.profit = net;
+            periodGross += Math.round(Math.max(0, net) * script.ratio);
+          } else if (rule.mode === 'revenue') {
+            periodGross += Math.round(channel.revenue * script.ratio);
+          } else if (rule.mode === 'spend') {
+            periodGross += Math.round(channel.actual * script.ratio);
+          } else {
+            const cumGross = Math.round(tierCumulativeGross(rule, cumChannel));
+            const previous = previousTierGross[ruleIndex] || 0;
+            periodGross += Math.max(0, cumGross - previous);
+            previousTierGross[ruleIndex] = cumGross;
+          }
+        });
+        if (!script.rules.some(rule => rule.mode === 'profit')) {
+          own.metrics.profit = own.metrics.revenue - own.metrics.media;
+        }
         cumulative.profit = cumulative.revenue - cumulative.media - script.totalCost;
-        const base = getBase(script, cumulative);
-        const grossBeforeGuarantee = calculateGross(script, cumulativeChannels);
-        const periodGross = Math.max(0, grossBeforeGuarantee - previousGross);
-        previousGross = grossBeforeGuarantee;
-        const cycle = { ...range, ...own, cumulative, cumulativeChannels, base, grossBeforeGuarantee, periodGross, guaranteeDeduction: 0, accrued: 0, history: 0, payable: periodGross, status: '无需结算', days: ownDays, index };
+        const base = getBase(script, own.metrics);
+        const grossBeforeGuarantee = Math.max(0, periodGross);
+        const cycle = { ...range, ...own, cumulative, cumulativeChannels, base, grossBeforeGuarantee, periodGross: grossBeforeGuarantee, guaranteeDeduction: 0, accrued: 0, history: 0, payable: grossBeforeGuarantee, status: '无需结算', days: ownDays, index };
         return cycle;
       });
       script.total = sumDays(days);
@@ -821,6 +877,13 @@
     function recalculateScriptSettlement(script) {
       script.paid = script.cycles.filter(c => c.status === '已结算').reduce((sum, cycle) => sum + cycle.payable, 0);
       script.pending = script.cycles.filter(c => c.status === '待结算').reduce((sum, cycle) => sum + cycle.payable, 0);
+      script.cycles.forEach((cycle, index) => {
+        cycle.exchangeRate = cycleFxRate(script, index);
+        cycle.payableCNY = Math.round(cycle.payable * cycle.exchangeRate);
+      });
+      script.totalShareCNY = script.cycles.reduce((sum, cycle) => sum + cycle.payableCNY, 0);
+      script.paidCNY = script.cycles.filter(c => c.status === '已结算').reduce((sum, cycle) => sum + cycle.payableCNY, 0);
+      script.pendingCNY = script.cycles.filter(c => c.status === '待结算').reduce((sum, cycle) => sum + cycle.payableCNY, 0);
       script.settlementStatus = script.pending > 0 ? '待结清' : '已结清';
     }
     function allocateGuarantees(scripts) {
@@ -911,6 +974,20 @@
       const value = Math.abs(cents / 100);
       const text = value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       return `${negative ? '-' : signed && cents > 0 ? '+' : ''}$${text}`;
+    }
+    function isCNY(script) { return script.settlementCurrency === '人民币'; }
+    function cny(cents) {
+      const value = Math.abs(cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return `${cents < 0 ? '-' : ''}¥${value}`;
+    }
+    function settlementMoney(script, usdCents, cnyCents) {
+      return isCNY(script) ? cny(cnyCents || 0) : money(usdCents);
+    }
+    function cyclePayableCell(script, cycle) {
+      if (isCNY(script)) {
+        return `<span class="money strong cycle-payable">${cny(cycle.payableCNY)}</span><div class="fx-note">1 USD = ${cycle.exchangeRate.toFixed(4)} CNY</div>`;
+      }
+      return `<span class="money strong cycle-payable">${money(cycle.payable)}</span>`;
     }
     function percent(value) { return `${(value * 100).toFixed(value * 100 % 1 ? 1 : 0)}%`; }
     function esc(value) { return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -1019,10 +1096,10 @@
         </div>
         <div class="card list-card">
           <div id="batch-area" class="batch-area" style="display:none"></div>
-          <div class="table-wrap"><table class="list-table" style="min-width:1502px">
-            <colgroup><col style="width:36px"><col style="width:110px"><col style="width:64px"><col style="width:74px"><col style="width:140px"><col style="width:112px"><col style="width:70px"><col style="width:74px"><col style="width:84px"><col style="width:60px"><col style="width:240px"><col style="width:80px"><col style="width:92px"><col style="width:92px"><col style="width:112px"><col style="width:62px"></colgroup>
+          <div class="table-wrap"><table class="list-table" style="min-width:1542px">
+            <colgroup><col style="width:36px"><col style="width:110px"><col style="width:64px"><col style="width:74px"><col style="width:140px"><col style="width:112px"><col style="width:70px"><col style="width:74px"><col style="width:84px"><col style="width:60px"><col style="width:240px"><col style="width:80px"><col style="width:112px"><col style="width:112px"><col style="width:112px"><col style="width:62px"></colgroup>
             <thead><tr>
-            <th class="check-sticky"><input class="row-check" id="select-all" type="checkbox" aria-label="全选" onchange="toggleSelectAll(this.checked)"></th><th class="sticky-l">剧本信息</th><th>合作模式</th><th>合作商</th><th>主体名称</th><th>签约主体</th><th>结算币种</th><th>结算状态</th><th>保底规则</th><th>是否扣减保底</th><th>分成渠道及详情</th><th>结算方式</th><th class="num">总分成金额</th><th class="num">已结算金额</th><th>最近结算周期</th><th class="op-sticky">操作</th>
+            <th class="check-sticky"><input class="row-check" id="select-all" type="checkbox" aria-label="全选" onchange="toggleSelectAll(this.checked)"></th><th class="sticky-l">剧本信息</th><th>合作模式</th><th>合作商</th><th>主体名称</th><th>签约主体</th><th>结算币种</th><th>结算状态</th><th>保底规则</th><th>是否扣减保底</th><th>分成渠道及详情</th><th>结算方式</th><th class="num">总分成金额<span class="th-note">按结算币种</span></th><th class="num">已结算金额<span class="th-note">按结算币种</span></th><th>最近结算周期</th><th class="op-sticky">操作</th>
           </tr></thead><tbody>${filtered.map(s=>`<tr>
             <td class="check-sticky"><input class="row-check item-check" type="checkbox" data-id="${s.id}" aria-label="选择 ${s.name}" ${selectedScriptIds.has(s.id)?'checked':''} onchange="toggleSelect('${s.id}',this.checked)"></td>
             <td class="sticky-l"><div class="script-cell-simple"><span class="script-name">${s.name}</span><div class="script-id">${s.id}</div></div></td>
@@ -1036,8 +1113,8 @@
             <td><span class="deduct-text">${s.deduct ? '是' : '否'}</span></td>
             <td class="rules-cell">${rulesCell(s)}</td>
             <td><span class="settlement-label">${s.settlementLabel}</span></td>
-            <td class="num"><span class="money strong">${money(s.totalShare)}</span></td>
-            <td class="num"><span class="money">${money(displayPaid(s))}</span></td>
+            <td class="num"><span class="money strong">${settlementMoney(s, s.totalShare, s.totalShareCNY)}</span></td>
+            <td class="num"><span class="money">${settlementMoney(s, displayPaid(s), s.paidCNY)}</span></td>
             <td><span class="recent-cycle">${s.recentCycle}</span></td>
             <td class="op-sticky"><button class="btn btn-small" onclick="go('#/script/${s.id}')">详情</button></td>
           </tr>`).join('') || `<tr><td colspan="16"><div class="empty">暂无数据</div></td></tr>`}</tbody></table></div>
@@ -1178,11 +1255,12 @@
       const guaranteeText = script.deduct
         ? `扣掉合同保底 ${money(script.guarantee)} 和之前已经结算过的钱`
         : '扣掉之前已经结算过的钱';
-      return `这部剧按渠道分别计算：${clauses.join('；')}。各渠道算出的分成相加后，再${guaranteeText}，剩下的就是本期分成金额。如果算出来是负数，本期按 0 结算，不会留到下次抵扣。`;
+      const fxText = isCNY(script) ? '结算币种是人民币，所以扣完保底后的最终金额要乘当期汇率换成人民币，前面的消耗、流水、利润都还是按美元算。' : '';
+      return `这部剧按渠道分别计算：${clauses.join('；')}。各渠道算出的分成相加后，再${guaranteeText}，剩下的就是本期分成金额。如果算出来是负数，本期按 0 结算，不会留到下次抵扣。${fxText}`;
     }
     function baseMetricCard(label, value, scriptId, metric, tooltip) {
       return `<div class="metric-card base-metric">
-        <div class="metric-card-label"><span>${label}</span>${tooltip ? `<button class="metric-help" type="button" aria-label="查看计算说明" onclick="toggleMetricTip(event,this)">?</button>` : ''}</div>
+        <div class="metric-card-label"><span>${label}</span><span class="amount-unit">USD</span>${tooltip ? `<button class="metric-help" type="button" aria-label="查看计算说明" onclick="toggleMetricTip(event,this)">?</button>` : ''}</div>
         <div class="metric-card-value">${money(value)}</div>
         <button class="link-btn" onclick="openBaseMetric('${scriptId}','${metric}')">分渠道数据</button>
         ${tooltip ? `<div class="metric-tip">${tooltip}</div>` : ''}
@@ -1278,8 +1356,8 @@
         </div>
         <div class="card overview-card">
           <div class="detail-amount-row">
-            <div class="detail-amount-item"><div class="detail-amount-label">总分成金额</div><div class="detail-amount-value">${money(script.totalShare)}</div></div>
-            <div class="detail-amount-item"><div class="detail-amount-label">已结算金额</div><div class="detail-amount-value">${money(displayPaid(script))}</div></div>
+            <div class="detail-amount-item"><div class="detail-amount-label">总分成金额</div><div class="detail-amount-value">${settlementMoney(script, script.totalShare, script.totalShareCNY)}<span class="amount-unit">${isCNY(script) ? '按各期汇率折算' : 'USD'}</span></div></div>
+            <div class="detail-amount-item"><div class="detail-amount-label">已结算金额</div><div class="detail-amount-value">${settlementMoney(script, displayPaid(script), script.paidCNY)}<span class="amount-unit">${isCNY(script) ? '按各期汇率折算' : 'USD'}</span></div></div>
           </div>
           <div class="metric-grid core-metrics overview-metrics">
             ${baseMetricCard('媒体广告消耗',m.media,script.id,'media','')}
@@ -1313,18 +1391,18 @@
           <div class="card-head"><div class="card-title">结算周期明细</div></div>
           <div id="cycle-batch-area" class="batch-area cycle-batch-area" style="display:none"></div>
           <div class="table-wrap"><table class="cycle-table" style="min-width:${hasTierRules(script) ? 1088 : 958}px">
-            <colgroup><col style="width:32px"><col style="width:128px"><col style="width:78px"><col style="width:88px"><col style="width:86px"><col style="width:86px"><col style="width:74px"><col style="width:70px"><col style="width:84px"><col style="width:90px">${hasTierRules(script) ? '<col style="width:134px">' : ''}<col style="width:82px"><col style="width:58px"></colgroup>
+            <colgroup><col style="width:32px"><col style="width:128px"><col style="width:76px"><col style="width:132px"><col style="width:78px"><col style="width:78px"><col style="width:70px"><col style="width:66px"><col style="width:78px"><col style="width:82px">${hasTierRules(script) ? '<col style="width:134px">' : ''}<col style="width:76px"><col style="width:58px"></colgroup>
             <thead><tr>
             <th class="cycle-check-col cycle-sticky-check"><input class="row-check" id="cycle-select-all" type="checkbox" aria-label="全选结算周期" onchange="toggleAllCycles(this.checked)"></th>
-            <th class="cycle-period-col">结算周期</th><th>状态</th><th class="num">本期分成金额</th>
+            <th class="cycle-period-col">结算周期</th><th>状态</th><th class="num">本期分成金额<span class="th-note">按结算币种</span></th>
             <th class="num ${settlementRelatedClass(script,'media')}">媒体广告消耗</th><th class="num ${settlementRelatedClass(script,'actual')}">实际广告消耗</th>
             <th class="num">充值</th><th class="num">退款</th><th class="num ${settlementRelatedClass(script,'revenue')}">流水</th><th class="num ${settlementRelatedClass(script,'profit')}">${profitHelpHeader()}</th>
-            ${hasTierRules(script) ? '<th>命中档位</th>' : ''}<th class="num">扣减保底</th><th class="cycle-op-col">操作</th>
+            ${hasTierRules(script) ? '<th>命中档位</th>' : ''}<th class="num">扣减保底<span class="th-note">USD</span></th><th class="cycle-op-col">操作</th>
           </tr></thead>
           <tbody>${script.cycles.map(c=>`<tr>
             <td class="cycle-check-col cycle-sticky-check"><input class="row-check cycle-check" type="checkbox" data-id="${c.id}" aria-label="选择 ${c.label}" ${selectedCycleIds.has(c.id)?'checked':''} onchange="toggleCycleSelect('${c.id}',this.checked)"></td>
             <td class="cycle-period-col"><div class="cycle-period">${c.label}</div></td><td>${statusTag(c.status)}</td>
-            <td class="num"><span class="money strong cycle-payable">${money(c.payable)}</span></td>
+            <td class="num">${cyclePayableCell(script, c)}</td>
             <td class="num ${settlementRelatedClass(script,'media')}">${cycleMetricCell(c.metrics.media,script.id,c.id,'media')}</td>
             <td class="num ${settlementRelatedClass(script,'actual')}">${cycleMetricCell(c.metrics.actual,script.id,c.id,'actual')}</td>
             <td class="num">${cycleMetricCell(c.metrics.recharge,script.id,c.id,'recharge')}</td>
