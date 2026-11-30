@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>剧本结算 - 结算平台</title>
+  <title>剧分成明细 - 结算平台</title>
   <style>
     :root {
       --primary: #3157d5;
@@ -484,7 +484,7 @@
     .cycle-check-col { width: 32px; text-align: center !important; padding-left: 4px !important; padding-right: 4px !important; }
     .cycle-table th.cycle-sticky-check, .cycle-table td.cycle-sticky-check { position: sticky; left: 0; z-index: 3; background: #fff; }
     .cycle-table th.cycle-sticky-check { z-index: 4; background: #fafbfc; }
-    .cycle-table th.cycle-period-col, .cycle-table td.cycle-period-col { position: sticky; left: 32px; z-index: 2; background: #fff; box-shadow: 2px 0 4px rgba(31,35,41,.06); text-align: left; }
+    .cycle-table th.cycle-period-col, .cycle-table td.cycle-period-col { position: sticky; left: 0; z-index: 2; background: #fff; box-shadow: 2px 0 4px rgba(31,35,41,.06); text-align: left; }
     .cycle-table th.cycle-period-col { z-index: 3; background: #fafbfc; }
     .cycle-table th.cycle-op-col, .cycle-table td.cycle-op-col { position: sticky; right: 0; z-index: 2; background: #fff; box-shadow: -2px 0 4px rgba(31,35,41,.06); padding-left: 4px; padding-right: 4px; }
     .cycle-table th.cycle-op-col { z-index: 3; background: #fafbfc; }
@@ -523,6 +523,59 @@
     }
   </style>
 </head>
+<style>
+    .coop-mode { display: block; width: 100%; white-space: normal; line-height: 1.5; color: var(--text-2); font-size: 12px; }
+    .heat-value { color: var(--text); font-variant-numeric: tabular-nums; }
+    .heat-unit { margin-left: 3px; color: var(--text-3); font-size: 11px; }
+    .amount-row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+    .amount-row-3 .detail-amount-item { min-width: 0; }
+    .detail-amount-heat .detail-amount-value { color: var(--text); }
+    .list-card .list-table th.sticky-l0, .list-card .list-table td.sticky-l0 { position: sticky; left: 0; z-index: 3; background: #fff; text-align: left; box-shadow: 2px 0 4px rgba(31,35,41,.06); }
+    .list-card .list-table th.sticky-l0 { z-index: 4; background: #fafbfc; }
+    .list-card .list-table tbody tr:hover td.sticky-l0 { background: #fafbfc; }
+    .tabs { display: flex; gap: 4px; }
+    .tab-item { height: 30px; padding: 0 14px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--text-2); font-size: 13px; }
+    .tab-item:hover { color: var(--primary); }
+    .tab-item.active { background: var(--primary-light); color: var(--primary); font-weight: 600; }
+    .bill-code { margin-top: 4px; color: var(--text-3); font-size: 11px; line-height: 1.3; }
+    .bill-id { color: var(--text-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+    .list-card .list-table th.bill-col, .list-card .list-table td.bill-col { position: sticky; z-index: 3; background: #fff; text-align: left; }
+    .list-card .list-table th.bill-col { z-index: 4; background: #fafbfc; }
+    .list-card .list-table tbody tr:hover td.bill-col { background: #fafbfc; }
+    .list-card .list-table td.bill-id-col, .list-card .list-table th.bill-id-col { left: 36px; }
+    .list-card .list-table td.bill-entity-col, .list-card .list-table th.bill-entity-col { left: 140px; }
+    .list-card .list-table td.bill-period-col, .list-card .list-table th.bill-period-col { left: 290px; box-shadow: 2px 0 4px rgba(31,35,41,.06); }
+    .wrap2 { white-space: normal; line-height: 1.45; }
+    .period-two { line-height: 1.5; color: var(--text-2); font-size: 12px; }
+    .list-toolbar { position: relative; display: flex; justify-content: flex-end; margin: -6px 0 12px; }
+    .export-menu { display: none; position: absolute; right: 0; top: 44px; min-width: 176px; padding: 6px; background: #fff; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgba(24,39,75,.12); z-index: 25; }
+    .export-menu.open { display: block; }
+    .export-menu button { display: block; width: 100%; padding: 9px 12px; border: 0; border-radius: 6px; background: none; text-align: left; font-size: 13px; color: var(--text); }
+    .export-menu button:hover { background: #f5f7fb; color: var(--primary); }
+    .export-hint { margin-bottom: 12px; color: var(--text-2); font-size: 13px; line-height: 1.7; }
+    .export-scroll { max-height: 440px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+    .export-scroll th { position: sticky; top: 0; z-index: 2; white-space: nowrap; }
+    .export-scroll td { white-space: nowrap; font-size: 12px; padding: 10px 12px; }
+    .export-count { margin-top: 10px; color: var(--text-3); font-size: 12px; }
+    .cycle-table th.status-cell, .cycle-table td.status-cell { text-align: center; padding-left: 26px; padding-right: 22px; }
+    .cycle-table td.cycle-period-col, .cycle-table th.cycle-period-col { padding-right: 16px; }
+    .deduction-more { display: block; margin: 3px auto 0; font-size: 11px; }
+    .usage-current td { color: #d54444 !important; font-weight: 600; }
+    .guarantee-cell .guarantee-view { margin-top: 5px; }
+    .revenue-toolbar { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+    .revenue-toolbar .field label { font-size: 12px; }
+    .page-info { color: var(--text-2); font-size: 12px; padding: 0 8px; }
+    .strategy-cell { white-space: normal; text-align: left; }
+    .strategy-name { margin-bottom: 5px; color: var(--text); font-size: 12.5px; font-weight: 600; line-height: 1.4; }
+    .strategy-meta { color: var(--text-2); font-size: 11.5px; line-height: 1.5; }
+    .strategy-col { white-space: normal; }
+    .rule-ratio { color: var(--primary); font-weight: 600; }
+    .strategy-grid { padding: 18px 22px; margin-bottom: 0; }
+    .rule-card { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 16px 20px; }
+    .rule-card .rule-mode { font-weight: 600; font-size: 14px; }
+    .rule-chip { height: 24px; padding: 0 9px; border-radius: 5px; background: #f2f4f8; color: var(--text-2); font-size: 12px; display: inline-flex; align-items: center; }
+    .rule-price { color: var(--primary); font-weight: 600; }
+</style>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
@@ -537,355 +590,137 @@
     </div>
   </header>
   <div class="layout">
-  <aside class="sidebar">
-    <nav class="side-nav">
-      <button class="nav-item" onclick="todo()" title="合作商">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>合作商</span>
-      </button>
-      <div class="nav-group open" id="settlement-nav">
-        <button class="nav-item nav-parent" onclick="toggleNavGroup()" aria-expanded="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/></svg><span>结算管理</span>
-          <svg class="nav-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 9 6 6 6-6"/></svg>
+    <aside class="sidebar">
+      <nav class="side-nav">
+        <button class="nav-item" onclick="todo()" title="合作商">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>合作商</span>
         </button>
-        <div class="nav-sub">
-          <button class="nav-item nav-child active" onclick="go('#/scripts')" title="分成明细"><span>分成明细</span></button>
+        <div class="nav-group open" id="settlement-nav">
+          <button class="nav-item nav-parent" onclick="toggleNavGroup()" aria-expanded="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/></svg><span>结算管理</span>
+            <svg class="nav-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="nav-sub">
+            <button class="nav-item nav-child active" data-nav="scripts" onclick="go('#/scripts')" title="剧分成明细"><span>剧分成明细</span></button>
+            <button class="nav-item nav-child" data-nav="bills" onclick="go('#/bills')" title="结算单明细"><span>结算单明细</span></button>
+          </div>
         </div>
-      </div>
-    </nav>
-  </aside>
-  <div class="shell">
-    <main id="main"></main>
-  </div>
+      </nav>
+    </aside>
+    <div class="shell">
+      <main id="main"></main>
+    </div>
   </div>
   <div id="modal-root"></div>
   <div id="toast" class="toast"></div>
 
   <script>
-    const MODE = {
-      profit: { name: '保底 + 净利润分成', base: '累计净利润' },
-      revenue: { name: '保底 + 流水分成', base: '累计流水' },
-      spend: { name: '保底 + 消耗分成', base: '累计实际广告消耗' },
-      tiered: { name: '消耗区间分成', base: '累计实际广告消耗' },
-      bonus: { name: '保底 + 爆款追加款', base: '累计实际广告消耗' },
-      incentive: { name: '投放消耗激励', base: '累计实际广告消耗' }
-    };
-    const CHANNELS = [
-      { id: 'app', name: 'app', short: 'APP' },
-      { id: 'h5', name: 'h5', short: 'H5' },
-      { id: 'tt', name: 'tt小程序', short: 'TT' }
+    const COOP_MODES = [
+      '微短剧_5k承制费+分成+60%算力补贴',
+      '解说漫_纯分成',
+      '解说漫_120元per分钟+分成+20%补贴',
+      '微短剧_分成+60%算力补贴+1500激励',
+      '微短剧_纯分成',
+      '解说漫_120元per分钟+分成'
     ];
-    const TRANSLATION_LANGUAGES = [
-      ['英语', 'EN'], ['土耳其语', 'TR'], ['马来西亚语', 'MS'], ['意大利语', 'IT'],
-      ['德语', 'DE'], ['法语', 'FR'], ['简体中文', 'ZH-CN'], ['繁体中文', 'ZH-TW'],
-      ['日语', 'JA'], ['韩语', 'KO'], ['西班牙语', 'ES'], ['泰语', 'TH'],
-      ['印尼语', 'ID'], ['葡萄牙语', 'PT'], ['阿拉伯语', 'AR'], ['越南语', 'VI'], ['印地语', 'HI']
-    ];
+    const SETTLE_TYPES = ['按月', '按季度', '按年'];
+    const CHANNELS = ['app', 'h5', 'tt小程序'];
+    const MODE_NAME = '保底 + 热度值分成';
+
     const CONFIGS = [
-      { id: 'J202608001', name: '暮光重逢', en: 'Twilight Reunion', partner: '星澜文化', contract: 'HT-2026-0816', mode: 'profit', ratio: .12, guarantee: 800000, guaranteeType: '独立保底', deduct: true, settlement: '按月结算', shareStart: '2026-08-01', shareEnd: '2027-01-31', production: 4800000, other: 600000, translation: 900000, languages: '英语 / 西班牙语', duration: 78, seed: 13, recharge: 18000, spend: 9800, weights: [.34,.30,.24,.12] },
-      { id: 'J202607016', name: '反转人生', en: 'Life in Reverse', partner: '蓝鲸影业', contract: 'HT-2026-0729', mode: 'revenue', ratio: .15, guarantee: 500000, guaranteeType: '独立保底', deduct: true, settlement: '按月结算', shareStart: '2026-08-01', shareEnd: '2027-01-31', production: 3600000, other: 400000, translation: 720000, languages: '英语 / 葡萄牙语', duration: 72, seed: 29, recharge: 14500, spend: 9000, weights: [.29,.35,.25,.11] },
-      { id: 'J202609008', name: '月色告白', en: 'Moonlit Confession', partner: '麦田内容', contract: 'HT-2026-0903', mode: 'spend', ratio: .08, guarantee: 300000, guaranteeType: '独立保底', deduct: false, settlement: '按月结算', shareStart: '2026-08-01', shareEnd: '2027-01-31', production: 2800000, other: 300000, translation: 650000, languages: '英语 / 日语', duration: 65, seed: 47, recharge: 12000, spend: 15500, weights: [.38,.28,.22,.12] },
-      { id: 'J202608023', name: '冠军归来', en: 'Return of the Champion', partner: '星澜文化', contract: 'HT-2026-0816', mode: 'tiered', ratio: null, guarantee: 0, guaranteeType: '无保底', deduct: false, settlement: '按月结算', shareStart: '2026-08-01', shareEnd: '2027-01-31', production: 5200000, other: 800000, translation: 1080000, languages: '英语 / 德语 / 法语', duration: 90, seed: 61, recharge: 23000, spend: 21000, weights: [.31,.33,.24,.12] },
-      { id: 'J202607031', name: '王牌千金', en: 'The Ace Heiress', partner: '奇迹剧场', contract: 'HT-2026-0731', mode: 'bonus', ratio: null, guarantee: 200000, guaranteeType: '独立保底', deduct: false, settlement: '按月结算', shareStart: '2026-08-01', shareEnd: '2027-01-31', production: 3200000, other: 500000, translation: 780000, languages: '英语 / 西班牙语', duration: 76, seed: 83, recharge: 15600, spend: 12500, weights: [.36,.31,.21,.12] },
-      { id: 'J202609012', name: '迷雾之心', en: 'Heart of the Mist', partner: '北极星影业', contract: 'HT-2026-0908', mode: 'incentive', ratio: null, guarantee: 200000, guaranteeType: '独立保底', deduct: false, settlement: '90 天一次性结算', shareStart: '2026-08-01', shareEnd: '2026-10-29', production: 3000000, other: 450000, translation: 680000, languages: '英语', duration: 68, seed: 97, recharge: 17000, spend: 18000, weights: [.32,.34,.23,.11] }
+      { key: 'B4821', name: '暮光重逢', partner: '星澜文化', cooperation: COOP_MODES[0], entity: '杭州星澜文化传媒有限公司', signingEntity: 'NETSTORY PTE. LTD.', currency: '人民币', guaranteeType: '共用保底', guarantee: 15000000, deduct: true, sharedGroup: 'BG-2026-001', settleType: '按月', channel: 'app', ratio: 0.30, strategyName: '主端热度分成A', seed: 13, heatBase: 420000 },
+      { key: 'L3076', name: '反转人生', partner: '蓝鲸影业', cooperation: COOP_MODES[1], entity: '杭州蓝鲸影业有限公司', signingEntity: '杭州织光映画', currency: '美元', guaranteeType: '独立保底', guarantee: 2500000, deduct: true, settleType: '按季度', channel: 'h5', ratio: 0.25, strategyName: 'H5 热度分成A', seed: 29, heatBase: 380000 },
+      { key: 'B9152', name: '月色告白', partner: '麦田内容', cooperation: COOP_MODES[2], entity: 'Maitian Content Pte. Ltd.', signingEntity: 'NETSTORY PTE. LTD.', currency: '人民币', guaranteeType: '共用保底', guarantee: 15000000, deduct: true, sharedGroup: 'BG-2026-001', settleType: '按月', channel: 'app', ratio: 0.35, strategyName: '主端热度分成B', seed: 47, heatBase: 350000 },
+      { key: 'L6480', name: '冠军归来', partner: '奇迹剧场', cooperation: COOP_MODES[3], entity: 'Miracle Theatre (HK) Limited', signingEntity: 'NETSTORY PTE. LTD.', currency: '美元', guaranteeType: '无保底', guarantee: 0, deduct: false, settleType: '按年', channel: 'tt小程序', ratio: 0.35, strategyName: '小程序热度分成', seed: 61, heatBase: 460000 },
+      { key: 'B2367', name: '王牌千金', partner: '星澜文化', cooperation: COOP_MODES[4], entity: '杭州星澜文化传媒有限公司', signingEntity: '杭州织光映画', currency: '人民币', guaranteeType: '共用保底', guarantee: 15000000, deduct: true, sharedGroup: 'BG-2026-001', settleType: '按月', channel: 'h5', ratio: 0.20, strategyName: 'H5 热度分成B', seed: 83, heatBase: 300000 },
+      { key: 'L8504', name: '迷雾之心', partner: '北极星影业', cooperation: COOP_MODES[5], entity: '广州北极星影业有限公司', signingEntity: '杭州织光映画', currency: '美元', guaranteeType: '独立保底', guarantee: 4000000, deduct: true, settleType: '按季度', channel: 'app', ratio: 0.28, strategyName: '主端热度分成C', seed: 97, heatBase: 500000 }
     ];
-    function dateString(date) { return date.toISOString().slice(0, 10); }
-    function monthCycleRanges(startYear, startMonth, monthSpan) {
-      return Array.from({ length: 6 }, (_, index) => {
-        const start = new Date(Date.UTC(startYear, startMonth + index * monthSpan, 1));
-        const end = new Date(Date.UTC(startYear, startMonth + (index + 1) * monthSpan, 0));
-        const range = { start: dateString(start), end: dateString(end) };
-        return { id: `${range.start}_${range.end}`, ...range, label: `${range.start} 至 ${range.end}` };
-      });
-    }
-    function dayCycleRanges(daysPerCycle) {
-      const finalEnd = new Date(Date.UTC(2026, 9, 31));
-      const totalDays = daysPerCycle * 6;
-      return Array.from({ length: 6 }, (_, index) => {
-        const start = new Date(finalEnd.getTime() - (totalDays - index * daysPerCycle - 1) * 86400000);
-        const end = new Date(start.getTime() + (daysPerCycle - 1) * 86400000);
-        const range = { start: dateString(start), end: dateString(end) };
-        return { id: `${range.start}_${range.end}`, ...range, label: `${range.start} 至 ${range.end}` };
-      });
-    }
-    function buildCycleRanges(script) {
-      if (script.settlementLabel === '按月') return monthCycleRanges(2026, 4, 1);
-      if (script.settlementLabel === '按双月') return monthCycleRanges(2025, 10, 2);
-      if (script.settlementLabel === '按季度') return monthCycleRanges(2025, 3, 3);
-      const days = Number((script.settlementLabel.match(/\d+/) || [90])[0]);
-      return dayCycleRanges(days);
-    }
-    const TIERS = {
-      tierA: {
-        label: '消耗阶梯 A',
-        note: '按累计实际广告消耗分段计算，各区间内的额度分别套用对应比例。',
-        rows: [
-          { name: '第一档', range: '$0 – $10,000', value: '2%', desc: '累计消耗 1 万美元以内的部分' },
-          { name: '第二档', range: '$10,000 – $100,000', value: '5%', desc: '超出 1 万美元至 10 万美元的部分' },
-          { name: '第三档', range: '$100,000 以上', value: '10%', desc: '超出 10 万美元的部分' }
-        ]
-      },
-      tierB: {
-        label: '消耗阶梯 B',
-        note: '按累计实际广告消耗分段计算，各区间内的额度分别套用对应比例。',
-        rows: [
-          { name: '第一档', range: '$0 – $20,000', value: '1.5%', desc: '累计消耗 2 万美元以内的部分' },
-          { name: '第二档', range: '$20,000 – $120,000', value: '4%', desc: '超出 2 万美元至 12 万美元的部分' },
-          { name: '第三档', range: '$120,000 以上', value: '8%', desc: '超出 12 万美元的部分' }
-        ]
-      },
-      bonusA: {
-        label: '爆款档位 A',
-        note: '按累计实际广告消耗所在档位取固定激励金额。',
-        rows: [
-          { name: '基础档', range: '$0 – $10,000', value: '$100', desc: '累计消耗未超过 1 万美元' },
-          { name: '成长档', range: '$10,000 – $40,000', value: '$1,000', desc: '累计消耗达到 1 万美元' },
-          { name: '爆款档', range: '$40,000 以上', value: '$3,000', desc: '累计消耗达到 4 万美元' }
-        ]
-      },
-      bonusB: {
-        label: '爆款档位 B',
-        note: '按累计实际广告消耗所在档位取固定激励金额。',
-        rows: [
-          { name: '基础档', range: '$0 – $15,000', value: '$200', desc: '累计消耗未超过 1.5 万美元' },
-          { name: '成长档', range: '$15,000 – $50,000', value: '$1,500', desc: '累计消耗达到 1.5 万美元' },
-          { name: '爆款档', range: '$50,000 以上', value: '$4,000', desc: '累计消耗达到 5 万美元' }
-        ]
-      },
-      incentiveA: {
-        label: '90 天激励 A',
-        note: '结算周期结束时按累计实际广告消耗所在档位一次性发放。',
-        rows: [
-          { name: '基础档', range: '$0 – $10,000', value: '$100', desc: '一次性激励' },
-          { name: '成长档', range: '$10,000 – $40,000', value: '$1,000', desc: '一次性激励' },
-          { name: '爆款档', range: '$40,000 以上', value: '$3,000', desc: '一次性激励' }
-        ]
-      }
-    };
-    const SCRIPT_META = {
-      J202608001: {
-        id: 'B4821', cooperation: '剧本', entity: '杭州星澜文化传媒有限公司', signingEntity: 'NETSTORY PTE. LTD.', settlementCurrency: '人民币',
-        guaranteeType: '共用保底', guarantee: 500000, deduct: true, sharedGroup: 'BG-2026-001', settlementStatus: '待结清',
-        settlementLabel: '按月', recentCycle: '2026-10-01 至 2026-10-31',
-        rules: [
-          { mode: 'profit', channel: 'app', value: '12%' },
-          { mode: 'tiered', channel: 'h5', tierKey: 'tierA' }
-        ]
-      },
-      J202607016: {
-        id: 'L3076', cooperation: '成品剧', entity: '杭州蓝鲸影业有限公司', signingEntity: '杭州织光映画', settlementCurrency: '美元',
-        guaranteeType: '独立保底', guarantee: 500000, deduct: true, settlementStatus: '已结清',
-        settlementLabel: '按双月', recentCycle: '2026-09-01 至 2026-10-31',
-        rules: [
-          { mode: 'revenue', channel: 'app', value: '15%' },
-          { mode: 'spend', channel: 'tt小程序', value: '8%' }
-        ]
-      },
-      J202609008: {
-        id: 'B9152', cooperation: '承制剧', entity: 'Maitian Content Pte. Ltd.', signingEntity: 'NETSTORY PTE. LTD.', settlementCurrency: '人民币',
-        guaranteeType: '共用保底', guarantee: 500000, deduct: false, sharedGroup: 'BG-2026-001', settlementStatus: '待结清',
-        settlementLabel: '按季度', recentCycle: '2026-08-01 至 2026-10-31',
-        rules: [
-          { mode: 'spend', channel: 'app', value: '8%' }
-        ]
-      },
-      J202608023: {
-        id: 'L6480', cooperation: '剧本', entity: '杭州星澜文化传媒有限公司', signingEntity: '杭州织光映画', settlementCurrency: '美元',
-        guaranteeType: '无保底', guarantee: 0, deduct: false, settlementStatus: '已结清',
-        settlementLabel: '自定义（45 天）', recentCycle: '2026-09-17 至 2026-10-31',
-        rules: [
-          { mode: 'tiered', channel: 'h5', tierKey: 'tierB' },
-          { mode: 'bonus', channel: 'app', tierKey: 'bonusA' }
-        ]
-      },
-      J202607031: {
-        id: 'B2367', cooperation: '成品剧', entity: 'Miracle Theatre (HK) Limited', signingEntity: 'NETSTORY PTE. LTD.', settlementCurrency: '人民币',
-        guaranteeType: '共用保底', guarantee: 500000, deduct: true, sharedGroup: 'BG-2026-001', settlementStatus: '已结清',
-        settlementLabel: '按月', recentCycle: '2026-10-01 至 2026-10-31',
-        rules: [
-          { mode: 'bonus', channel: 'app', tierKey: 'bonusB' }
-        ]
-      },
-      J202609012: {
-        id: 'L8504', cooperation: '承制剧', entity: '广州北极星影业有限公司', signingEntity: '杭州织光映画', settlementCurrency: '美元',
-        guaranteeType: '独立保底', guarantee: 200000, deduct: false, settlementStatus: '待结清',
-        settlementLabel: '自定义（90 天）', recentCycle: '2026-08-01 至 2026-10-29',
-        rules: [
-          { mode: 'incentive', channel: 'tt小程序', tierKey: 'incentiveA' },
-          { mode: 'profit', channel: 'h5', value: '10%' }
-        ]
-      }
-    };
-    CONFIGS.forEach(config => Object.assign(config, SCRIPT_META[config.id]));
-    let listFilters = { keyword: '', partner: '', mode: '', cooperation: '', entity: '', settlementStatus: '' };
+
+    let listFilters = { keyword: '', partner: '', cooperation: '', entity: '', status: '' };
     let dailyPage = 1;
     let toastTimer;
     const selectedScriptIds = new Set();
     const selectedCycleIds = new Set();
     let cycleSelectionScriptId = '';
 
-    function allocate(total, weights) {
-      const raw = weights.map(w => total * w);
-      const values = raw.map(Math.floor);
-      let rest = total - values.reduce((a,b) => a + b, 0);
-      raw.map((v,i) => ({ i, fraction: v - values[i] })).sort((a,b) => b.fraction - a.fraction).forEach(x => { if (rest > 0) { values[x.i]++; rest--; } });
-      return values;
+    function dateString(date) { return date.toISOString().slice(0, 10); }
+    function daysBetween(a, b) { return Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 86400000) + 1; }
+    function formatHeat(value) { return Number(value || 0).toLocaleString('en-US'); }
+    function money(cents) {
+      const negative = cents < 0;
+      const text = Math.abs(cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return `${negative ? '-' : ''}$${text}`;
     }
-    function emptyMetrics() { return { recharge: 0, refund: 0, media: 0, actual: 0, revenue: 0, cost: 0, profit: 0 }; }
-    function addMetrics(target, source) { Object.keys(target).forEach(k => target[k] += source[k] || 0); return target; }
-    function sumDays(days) {
-      const total = emptyMetrics();
-      const channelMap = new Map();
-      days.forEach(day => {
-        addMetrics(total, day.metrics);
-        day.channels.forEach(channel => {
-          if (!channelMap.has(channel.name)) channelMap.set(channel.name, { name: channel.name, ...emptyMetrics() });
-          const target = channelMap.get(channel.name);
-          ['recharge','refund','media','actual','revenue','cost','profit'].forEach(key => { target[key] += channel[key]; });
-        });
-      });
-      return { metrics: total, channels: [...channelMap.values()] };
+    function cny(cents) {
+      const negative = cents < 0;
+      const text = Math.abs(cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return `${negative ? '-' : ''}¥${text}`;
     }
-    function buildTranslationRows(script) {
-      const durations = TRANSLATION_LANGUAGES.map(([,], index) => Math.max(30, script.duration + (index % 5) * 3));
-      const rawWeights = durations.map((duration, index) => duration * (1 - index * .012));
-      const weightTotal = rawWeights.reduce((sum, value) => sum + value, 0);
-      const costs = allocate(script.translation, rawWeights.map(value => value / weightTotal));
-      return TRANSLATION_LANGUAGES.map(([language, abbreviation], index) => ({
-        id: `${script.id}-${abbreviation}`,
-        name: `${script.name}（${language}版）`,
-        language,
-        duration: durations[index],
-        unitPrice: costs[index] / durations[index] / 100,
-        cost: costs[index]
-      }));
+    function isCNY(script) { return script.currency === '人民币'; }
+    function formatAmount(script, cents) { return isCNY(script) ? cny(cents) : money(cents); }
+    function percent(value) { return `${(value * 100).toFixed(value * 100 % 1 ? 1 : 0)}%`; }
+    const HEAT_PER_WAN = 1000; // 1 万热度折算 1000 分（$10）
+    function esc(value) { return String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    function getScript(id) { return SCRIPTS.find(s => s.id === id); }
+    function todo() { showToast('演示环境，该模块暂未开放'); }
+    function toggleNavGroup() {
+      const group = document.getElementById('settlement-nav');
+      group.classList.toggle('open');
+      const parent = group.querySelector('.nav-parent');
+      parent.setAttribute('aria-expanded', group.classList.contains('open') ? 'true' : 'false');
     }
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function buildRanges(type) {
+      const plan = type === '按月' ? { months: 1, count: 6 } : type === '按季度' ? { months: 3, count: 4 } : { months: 12, count: 2 };
+      const ranges = [];
+      let start = new Date(Date.UTC(2026, 0, 1));
+      for (let i = 0; i < plan.count; i++) {
+        const end = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + plan.months, 0));
+        ranges.push({ id: dateString(start), start: dateString(start), end: dateString(end), label: `${dateString(start)} 至 ${dateString(end)}` });
+        start = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate() + 1));
+      }
+      return ranges;
+    }
+
     function cycleFxRate(script, index) {
-      if (script.settlementCurrency !== '人民币') return 1;
+      if (!isCNY(script)) return 1;
       const base = 7.05 + index * 0.041;
       const noise = Math.sin((index + 2) * 2.1) * 0.032;
       return Math.round((base + noise) * 10000) / 10000;
     }
-    function tierCumulativeGross(rule, cumChannel) {
-      const tier = rule.tierKey ? TIERS[rule.tierKey] : null;
-      const limits = TIER_BOUNDS[rule.tierKey] || [];
-      if (!tier) return 0;
-      if (rule.mode === 'tiered') {
-        let total = 0;
-        limits.forEach(([low, high], index) => {
-          const segment = Math.max(0, Math.min(cumChannel.actual, high) - Math.max(0, low));
-          total += segment * (parseFloat(tier.rows[index].value) / 100);
-        });
-        return total;
-      }
-      let index = 0;
-      limits.forEach(([low], itemIndex) => { if (cumChannel.actual >= low) index = itemIndex; });
-      return moneyValue(tier.rows[index].value);
-    }
+
     function generateScript(config) {
-      const script = { ...config };
-      script.totalCost = config.production + config.other + config.translation;
-      script.translations = buildTranslationRows(script);
-      script.activeChannels = CHANNELS.map(channel => channel.name);
-      const ranges = buildCycleRanges(script);
-      script.shareStart = ranges[0].start;
-      script.shareEnd = ranges[ranges.length - 1].end;
-      const startTime = new Date(ranges[0].start + 'T00:00:00Z').getTime();
-      const endTime = new Date(ranges[ranges.length - 1].end + 'T00:00:00Z').getTime();
-      const count = Math.round((endTime - startTime) / 86400000) + 1;
-      const baseWeights = { app: .44, h5: .31, 'tt小程序': .25 };
-      const rawWeights = script.activeChannels.map(name => baseWeights[name] || 1);
-      const weightTotal = rawWeights.reduce((sum, value) => sum + value, 0);
-      const channelWeights = rawWeights.map(value => value / weightTotal);
+      const script = { ...config, id: config.key, rules: [{ mode: 'heat', channel: config.channel, ratio: config.ratio, name: config.strategyName }] };
+      const ranges = buildRanges(script.settleType);
+      const totalDays = daysBetween(ranges[0].start, ranges[ranges.length - 1].end);
+      const start = new Date(ranges[0].start + 'T00:00:00Z');
       const days = [];
-      for (let i = 0; i < count; i++) {
-        const date = dateString(new Date(startTime + i * 86400000));
-        const wave = 1 + .18 * Math.sin((i + config.seed) / 5.7) + .10 * Math.cos((i + config.seed) / 11.3);
-        const growth = 1 + i * .003;
-        const rechargeUnits = Math.max(100, Math.round(config.recharge * 10 * wave * growth + ((i * 37 + config.seed) % 90)));
-        const refundUnits = Math.round(rechargeUnits * (.025 + ((i + config.seed) % 5) * .006));
-        const spendUnits = Math.max(100, Math.round(config.spend * 10 * (1 + .16 * Math.cos((i + config.seed) / 6.4)) * (1 + i * .002)));
-        const rechargeParts = allocate(rechargeUnits, channelWeights);
-        const refundParts = allocate(refundUnits, channelWeights);
-        const spendParts = allocate(spendUnits, channelWeights);
-        const channels = script.activeChannels.map((name, c) => {
-          const recharge = rechargeParts[c] * 10;
-          const refund = refundParts[c] * 10;
-          const media = spendParts[c] * 10;
-          const actual = spendParts[c] * 9;
-          const revenue = (rechargeParts[c] - refundParts[c]) * 7;
-          return { name, recharge, refund, media, actual, revenue, cost: 0, profit: revenue - media };
-        });
-        const metrics = channels.reduce((total, channel) => addMetrics(total, channel), emptyMetrics());
-        days.push({ date, channels, metrics });
+      for (let i = 0; i < totalDays; i++) {
+        const date = dateString(new Date(start.getTime() + i * 86400000));
+        const wave = 1 + .22 * Math.sin((i + script.seed) / 6.3) + .12 * Math.cos((i + script.seed) / 13.7);
+        const heat = Math.max(10000, Math.round(script.heatBase * wave * (1 + i * 0.0012)));
+        days.push({ date, heat });
       }
       script.days = days;
-      let lossCarry = 0;
-      let costRemaining = script.totalCost;
-      const previousTierGross = {};
       script.cycles = ranges.map((range, index) => {
         const ownDays = days.filter(day => day.date >= range.start && day.date <= range.end);
-        const cumulativeDays = days.filter(day => day.date <= range.end);
-        const own = sumDays(ownDays);
-        const cumulativeData = sumDays(cumulativeDays);
-        const cumulative = cumulativeData.metrics;
-        const cumulativeChannels = cumulativeData.channels;
-        const ownChannelMap = new Map(own.channels.map(channel => [channel.name, channel]));
-        let periodGross = 0;
-        let periodCost = 0;
-        script.rules.forEach((rule, ruleIndex) => {
-          const channel = ownChannelMap.get(rule.channel) || { name: rule.channel, ...emptyMetrics() };
-          const cumChannel = cumulativeChannels.find(item => item.name === rule.channel) || { name: rule.channel, ...emptyMetrics() };
-          if (rule.mode === 'profit') {
-            let net = channel.revenue - channel.media;
-            if (costRemaining > 0) { net -= costRemaining; periodCost += costRemaining; costRemaining = 0; }
-            if (net < 0) {
-              lossCarry += -net;
-            } else if (lossCarry > 0) {
-              const used = Math.min(lossCarry, net);
-              net -= used;
-              lossCarry -= used;
-            }
-            own.metrics.profit = net;
-            periodGross += Math.round(Math.max(0, net) * script.ratio);
-          } else if (rule.mode === 'revenue') {
-            periodGross += Math.round(channel.revenue * script.ratio);
-          } else if (rule.mode === 'spend') {
-            periodGross += Math.round(channel.actual * script.ratio);
-          } else {
-            const cumGross = Math.round(tierCumulativeGross(rule, cumChannel));
-            const previous = previousTierGross[ruleIndex] || 0;
-            periodGross += Math.max(0, cumGross - previous);
-            previousTierGross[ruleIndex] = cumGross;
-          }
-        });
-        if (!script.rules.some(rule => rule.mode === 'profit')) {
-          own.metrics.profit = own.metrics.revenue - own.metrics.media;
-        }
-        cumulative.profit = cumulative.revenue - cumulative.media - script.totalCost;
-        const base = getBase(script, own.metrics);
-        const grossBeforeGuarantee = Math.max(0, periodGross);
-        const cycle = { ...range, ...own, cumulative, cumulativeChannels, base, grossBeforeGuarantee, periodGross: grossBeforeGuarantee, guaranteeDeduction: 0, accrued: 0, history: 0, payable: grossBeforeGuarantee, status: '无需结算', days: ownDays, index };
-        return cycle;
+        const heat = ownDays.reduce((sum, day) => sum + day.heat, 0);
+        return { ...range, heat, heatWan: heat / 10000, days: ownDays, index, grossBeforeGuarantee: Math.round(heat / 10000 * HEAT_PER_WAN * script.ratio), guaranteeDeduction: 0, payable: 0, status: '无需结算' };
       });
-      script.total = sumDays(days);
-      script.total.metrics.profit = script.total.metrics.revenue - script.total.metrics.media - script.totalCost;
-      script.totalShare = script.cycles.reduce((sum, cycle) => sum + cycle.payable, 0);
+      script.totalHeat = days.reduce((sum, day) => sum + day.heat, 0);
       script.recentCycle = script.cycles[script.cycles.length - 1].label;
-      recalculateScriptSettlement(script);
       return script;
     }
-    function recalculateScriptSettlement(script) {
-      script.paid = script.cycles.filter(c => c.status === '已结算').reduce((sum, cycle) => sum + cycle.payable, 0);
-      script.pending = script.cycles.filter(c => c.status === '待结算').reduce((sum, cycle) => sum + cycle.payable, 0);
-      script.cycles.forEach((cycle, index) => {
-        cycle.exchangeRate = cycleFxRate(script, index);
-        cycle.payableCNY = Math.round(cycle.payable * cycle.exchangeRate);
-      });
-      script.totalShareCNY = script.cycles.reduce((sum, cycle) => sum + cycle.payableCNY, 0);
-      script.paidCNY = script.cycles.filter(c => c.status === '已结算').reduce((sum, cycle) => sum + cycle.payableCNY, 0);
-      script.pendingCNY = script.cycles.filter(c => c.status === '待结算').reduce((sum, cycle) => sum + cycle.payableCNY, 0);
-      script.settlementStatus = script.pending > 0 ? '待结清' : '已结清';
-    }
+
+    const SCRIPTS = CONFIGS.map(generateScript);
+
     function allocateGuarantees(scripts) {
       scripts.forEach((script, scriptIndex) => {
         script.cycles.forEach((cycle, cycleIndex) => {
@@ -899,701 +734,522 @@
         if (!pools.has(key)) pools.set(key, { amount: script.guarantee, cycles: [] });
         pools.get(key).cycles.push(...script.cycles);
       });
+      scripts.forEach(script => {
+        script.cycles.forEach((cycle, index) => {
+          cycle.exchangeRate = cycleFxRate(script, index);
+          cycle.grossCNY = Math.round(cycle.grossBeforeGuarantee * cycle.exchangeRate);
+        });
+      });
       pools.forEach(pool => {
         let remaining = pool.amount;
         pool.cycles.sort((a, b) => a.statementTime - b.statementTime).forEach(cycle => {
-          const deduction = Math.min(remaining, cycle.periodGross);
+          const deduction = Math.min(remaining, cycle.grossCNY);
           cycle.guaranteeDeduction = deduction;
-          cycle.payable = Math.max(0, cycle.periodGross - deduction);
           remaining -= deduction;
         });
       });
       scripts.forEach(script => {
         script.cycles.forEach((cycle, index) => {
-          if (!script.deduct || script.guaranteeType === '无保底') {
-            cycle.guaranteeDeduction = 0;
-            cycle.payable = cycle.periodGross;
-          }
+          if (!script.deduct || script.guaranteeType === '无保底') cycle.guaranteeDeduction = 0;
+          cycle.payableCNY = Math.max(0, cycle.grossCNY - cycle.guaranteeDeduction);
           const isLast = index === script.cycles.length - 1;
-          cycle.status = cycle.payable > 0 ? (isLast ? '待结算' : '已结算') : (cycle.grossBeforeGuarantee > 0 ? '已结算' : '无需结算');
-          cycle.history = script.cycles.slice(0, index).reduce((sum, item) => sum + item.payable, 0);
-          cycle.accrued = cycle.history + cycle.payable;
+          cycle.status = cycle.payableCNY > 0 ? (isLast ? '待结算' : '已结算') : (cycle.grossCNY > 0 ? '已结算' : '无需结算');
         });
-        script.totalShare = script.cycles.reduce((sum, cycle) => sum + cycle.payable, 0);
-        script.recentCycle = script.cycles[script.cycles.length - 1].label;
         recalculateScriptSettlement(script);
       });
     }
-    function getBase(script, m) {
-      if (script.mode === 'profit') return m.profit;
-      if (script.mode === 'revenue') return m.revenue;
-      return m.actual;
-    }
-    const TIER_BOUNDS = {
-      tierA: [[0, 1000000], [1000000, 10000000], [10000000, Infinity]],
-      tierB: [[0, 2000000], [2000000, 12000000], [12000000, Infinity]],
-      bonusA: [[0, 1000000], [1000000, 4000000], [4000000, Infinity]],
-      bonusB: [[0, 1500000], [1500000, 5000000], [5000000, Infinity]],
-      incentiveA: [[0, 1000000], [1000000, 4000000], [4000000, Infinity]]
-    };
-    function moneyValue(text) {
-      return Number(String(text).replace(/[^0-9.]/g, '')) * 100;
-    }
-    function calculateGross(script, cumulativeChannels) {
-      const channels = new Map(cumulativeChannels.map(channel => [channel.name, channel]));
-      let total = 0;
-      script.rules.forEach(rule => {
-        const channel = channels.get(rule.channel) || { recharge: 0, refund: 0, media: 0, actual: 0, revenue: 0 };
-        const tier = rule.tierKey ? TIERS[rule.tierKey] : null;
-        if (rule.mode === 'profit') {
-          total += Math.round((channel.revenue - channel.media - script.totalCost) * script.ratio);
-        } else if (rule.mode === 'revenue') {
-          total += Math.round(channel.revenue * script.ratio);
-        } else if (rule.mode === 'spend') {
-          total += Math.round(channel.actual * script.ratio);
-        } else if (rule.mode === 'tiered') {
-          const limits = TIER_BOUNDS[rule.tierKey] || [];
-          limits.forEach(([low, high], index) => {
-            const segment = Math.max(0, Math.min(channel.actual, high) - Math.max(0, low));
-            total += Math.round(segment * (parseFloat(tier.rows[index].value) / 100));
-          });
-        } else {
-          const limits = TIER_BOUNDS[rule.tierKey] || [];
-          let index = 0;
-          limits.forEach(([low], itemIndex) => { if (channel.actual >= low) index = itemIndex; });
-          total += moneyValue(tier.rows[index].value);
-        }
+
+    function recalculateScriptSettlement(script) {
+      script.cycles.forEach((cycle, index) => {
+        cycle.exchangeRate = cycleFxRate(script, index);
+        cycle.grossCNY = Math.round(cycle.grossBeforeGuarantee * cycle.exchangeRate);
+        cycle.payableCNY = Math.max(0, cycle.grossCNY - cycle.guaranteeDeduction);
       });
-      return Math.max(0, total);
+      script.totalShare = script.cycles.reduce((sum, cycle) => sum + cycle.payableCNY, 0);
+      script.paid = script.cycles.filter(c => c.status === '已结算').reduce((sum, cycle) => sum + cycle.payableCNY, 0);
+      script.pending = script.cycles.filter(c => c.status === '待结算').reduce((sum, cycle) => sum + cycle.payableCNY, 0);
+      script.settlementStatus = script.pending > 0 ? '待结清' : '已结清';
     }
-    const SCRIPTS = CONFIGS.map(generateScript);
+
     allocateGuarantees(SCRIPTS);
 
-    function money(cents, signed = false) {
-      const negative = cents < 0;
-      const value = Math.abs(cents / 100);
-      const text = value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      return `${negative ? '-' : signed && cents > 0 ? '+' : ''}$${text}`;
-    }
-    function isCNY(script) { return script.settlementCurrency === '人民币'; }
-    function cny(cents) {
-      const value = Math.abs(cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      return `${cents < 0 ? '-' : ''}¥${value}`;
-    }
-    function settlementMoney(script, usdCents, cnyCents) {
-      return isCNY(script) ? cny(cnyCents || 0) : money(usdCents);
-    }
-    function cyclePayableCell(script, cycle) {
-      if (isCNY(script)) {
-        return `<span class="money strong cycle-payable">${cny(cycle.payableCNY)}</span><div class="fx-note">1 USD = ${cycle.exchangeRate.toFixed(4)} CNY</div>`;
-      }
-      return `<span class="money strong cycle-payable">${money(cycle.payable)}</span>`;
-    }
-    function percent(value) { return `${(value * 100).toFixed(value * 100 % 1 ? 1 : 0)}%`; }
-    function esc(value) { return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-    function getScript(id) { return SCRIPTS.find(s => s.id === id); }
     function statusTag(status) {
       const cls = status === '已结算' ? 'tag-green' : status === '待结算' ? 'tag-orange' : 'tag-gray';
       return `<span class="tag ${cls}"><span class="dot"></span>${status}</span>`;
     }
-    function modeTag(mode) { return `<span class="tag tag-blue">${MODE[mode].name}</span>`; }
-    function icon(name, size = 16) {
-      const paths = {
-        download: '<path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3"/>',
-        search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
-        reset: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
-        info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
-        arrow: '<path d="m9 18 6-6-6-6"/>',
-        back: '<path d="m15 18-6-6 6-6"/>',
-        close: '<path d="M18 6 6 18M6 6l12 12"/>',
-        file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
-        coins: '<circle cx="12" cy="12" r="9"/><path d="M15 8.5c-.7-.5-1.7-.8-3-.8-1.7 0-3 .8-3 2s1 1.8 3 2.3 3 1 3 2.3-1.3 2-3 2c-1.3 0-2.5-.4-3.2-1M12 5.5v13"/>'
-      };
-      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${paths[name] || paths.file}</svg>`;
-    }
-    function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
-    function todo() { showToast('首版仅开放结算管理下的分成明细'); }
-    function toggleNavGroup() {
-      const group = document.getElementById('settlement-nav');
-      const open = group.classList.toggle('open');
-      group.querySelector('.nav-parent').setAttribute('aria-expanded', String(open));
-    }
-    function showToast(text) { const el = document.getElementById('toast'); el.textContent = text; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2200); }
-    function ruleText(s) {
-      if (['profit','revenue','spend'].includes(s.mode)) return `${percent(s.ratio)} · ${s.deduct ? '扣减保底' : '不扣保底'}`;
-      if (s.mode === 'tiered') return '2% / 5% / 10% 阶梯';
-      return '$100 / $1,000 / $3,000 档位';
-    }
-    function formulaText(s) {
-      if (s.mode === 'profit') return '累计应分成 = 累计净利润 × 分成比例 − 保底（按合同配置）；累计净利润 = 累计流水 − 累计媒体广告消耗 − 总成本。';
-      if (s.mode === 'revenue') return '累计应分成 = 累计流水 × 分成比例 − 保底（按合同配置）；累计流水 =（充值 − 退款）× 0.7。';
-      if (s.mode === 'spend') return '累计应分成 = 累计实际广告消耗 × 分成比例 − 保底（按合同配置）；实际广告消耗 = 媒体广告消耗 × 0.9。';
-      if (s.mode === 'tiered') return '累计应分成 = 各消耗区间内额度 × 对应比例之和；阶梯：0–1 万美元 2%，1–10 万美元 5%，10 万美元以上 10%。';
-      if (s.mode === 'bonus') return '按累计实际广告消耗所在档位取固定激励，本期应付 = 累计档位激励 − 历史已分成；档位：1 万以下 $100，1–4 万 $1,000，4 万以上 $3,000。';
-      return '90 天结算一次，按累计实际广告消耗达成档位一次性发放激励；档位：1 万以下 $100，1–4 万 $1,000，4 万以上 $3,000。';
-    }
-    function metricCell(value, scriptId, scope, key, metric, strong = false) {
-      const cls = value < 0 ? 'negative' : (metric === 'profit' ? 'positive' : '');
-      return `<div class="metric"><div class="money ${strong ? 'strong' : ''} ${cls}">${money(value)}</div><button class="link-btn" onclick="openChannels('${scriptId}','${scope}','${key}','${metric}')">查看</button></div>`;
-    }
-    function headMetric(name) { return `${name}<span class="head-note">全渠道汇总 · 美元</span>`; }
-    function breadcrumbs(items) {
-      return `<div class="breadcrumb">${items.map((item,i) => `${i ? '<span>/</span>' : ''}${item.hash ? `<button onclick="go('${item.hash}')">${item.label}</button>` : `<span>${item.label}</span>`}`).join('')}</div>`;
-    }
-
     function settlementStatusTag(status) {
       return `<span class="tag ${status === '已结清' ? 'tag-green' : 'tag-orange'}"><span class="dot"></span>${status}</span>`;
     }
-    function displayPaid(script) {
-      return script.paid;
-    }
-    function entityCell(script) {
-      return `<div class="entity-name" title="${esc(script.entity)}">${script.entity}</div>`;
-    }
     function guaranteeCell(script) {
       if (script.guaranteeType === '共用保底') {
-        return `<span class="tag tag-blue">共用保底</span><button class="link-btn guarantee-view" onclick="openSharedGuarantee('${script.id}')">查看</button>`;
+        return `<span class="tag tag-blue">共用保底</span><div class="subtext">${formatAmount(script, script.guarantee)}</div><button class="link-btn guarantee-view" onclick="openSharedGuarantee('${script.id}')">查看</button>`;
       }
       if (script.guaranteeType === '独立保底') {
-        return `<span class="tag tag-gray">独立保底</span><div class="money" style="margin-top:6px">${money(script.guarantee)}</div>`;
+        return `<span class="tag tag-blue">独立保底</span><div class="subtext">${formatAmount(script, script.guarantee)}</div>`;
       }
-      return `<span class="tag tag-gray">无保底</span>`;
+      return '<span class="tag tag-gray">无保底</span>';
     }
-    function rulesCell(script) {
-      return `<div class="channel-rules">${script.rules.map((rule,index) => {
-        const tier = rule.tierKey ? TIERS[rule.tierKey] : null;
-        return `<div class="channel-rule">
-          <div class="rule-meta"><span class="rule-mode">${MODE[rule.mode].name}</span><span class="rule-sep">−</span><span class="rule-channel">${rule.channel}</span></div>
-          <div class="rule-result">${tier ? `<span>${tier.label}</span><button class="link-btn" onclick="openTier('${script.id}',${index})">查看</button>` : `<strong>${rule.value}</strong>`}</div>
+    function strategyCell(script) {
+      const rule = script.rules[0];
+      return `<div class="strategy-cell"><div class="strategy-name">${rule.name}</div><div class="strategy-meta">${MODE_NAME} · ${rule.channel} · <strong class="rule-ratio">${percent(rule.ratio)}</strong></div></div>`;
+    }
+    function cycleGrossCell(script, cycle) {
+      const fx = isCNY(script) ? `<div class="fx-note">1 USD = ${cycle.exchangeRate.toFixed(4)} CNY</div>` : '';
+      return `<span class="money">${formatAmount(script, cycle.grossCNY)}</span>${fx}`;
+    }
+    function cycleDeductionCell(script, cycle) {
+      if (!cycle.guaranteeDeduction) return '<span class="muted">—</span>';
+      const more = script.guaranteeType === '共用保底'
+        ? `<button class="link-btn deduction-more" onclick="openSharedUsage('${script.id}','${cycle.id}')">查看</button>`
+        : '';
+      return `<span class="guarantee-deduction">${formatAmount(script, cycle.guaranteeDeduction)}</span>${more}`;
+    }
+    function cyclePayableCell(script, cycle) {
+      return `<span class="money strong cycle-payable">${formatAmount(script, cycle.payableCNY)}</span>`;
+    }
+
+    const BILLS = [];
+    let billFilters = { partner: '', entity: '', status: '', settleType: '', month: '' };
+    const selectedBillIds = new Set();
+    const billStatusOverride = new Map();
+    let currentBills = [];
+
+    const BILL_ENTITIES = [
+      {
+        entity: '杭州星澜文化传媒有限公司', entityId: 'E1001', partner: '星澜文化', partnerId: 'P2001', signingEntity: 'NETSTORY PTE. LTD.', currency: '人民币', settleType: '按月',
+        dramas: [
+          { name: '暮光重逢', id: 'B4821', cooperation: COOP_MODES[0], guaranteeType: '共用保底', guarantee: 15000000, deduct: true, strategyName: '主端热度分成A', channel: 'app', ratio: 0.30, base: 2200000, demoId: 'B4821' },
+          { name: '王牌千金', id: 'B2367', cooperation: COOP_MODES[4], guaranteeType: '共用保底', guarantee: 15000000, deduct: true, strategyName: 'H5 热度分成B', channel: 'h5', ratio: 0.20, base: 1250000, demoId: 'B2367' },
+          { name: '夏日来信', id: 'B3390', cooperation: COOP_MODES[1], guaranteeType: '无保底', guarantee: 0, deduct: false, strategyName: '主端热度分成D', channel: 'app', ratio: 0.25, base: 860000, demoId: 'B4821' }
+        ]
+      },
+      {
+        entity: 'Maitian Content Pte. Ltd.', entityId: 'E1002', partner: '麦田内容', partnerId: 'P2002', signingEntity: 'NETSTORY PTE. LTD.', currency: '人民币', settleType: '按月',
+        dramas: [
+          { name: '月色告白', id: 'B9152', cooperation: COOP_MODES[2], guaranteeType: '共用保底', guarantee: 8000000, deduct: true, strategyName: '主端热度分成B', channel: 'app', ratio: 0.35, base: 1800000, demoId: 'B9152' },
+          { name: '逆光而行', id: 'B7725', cooperation: COOP_MODES[3], guaranteeType: '独立保底', guarantee: 6000000, deduct: true, strategyName: '小程序热度分成', channel: 'tt小程序', ratio: 0.32, base: 1120000, demoId: 'L6480' }
+        ]
+      },
+      {
+        entity: '杭州蓝鲸影业有限公司', entityId: 'E1003', partner: '蓝鲸影业', partnerId: 'P2003', signingEntity: '杭州织光映画', currency: '美元', settleType: '按季度',
+        dramas: [
+          { name: '反转人生', id: 'L3076', cooperation: COOP_MODES[1], guaranteeType: '独立保底', guarantee: 4000000, deduct: true, strategyName: 'H5 热度分成A', channel: 'h5', ratio: 0.25, base: 620000, demoId: 'L3076' },
+          { name: '第二次告白', id: 'L4120', cooperation: COOP_MODES[4], guaranteeType: '无保底', guarantee: 0, deduct: false, strategyName: '主端热度分成E', channel: 'app', ratio: 0.28, base: 470000, demoId: 'B4821' },
+          { name: '城市之光', id: 'L5518', cooperation: COOP_MODES[5], guaranteeType: '独立保底', guarantee: 3000000, deduct: false, strategyName: '小程序热度分成', channel: 'tt小程序', ratio: 0.22, base: 380000, demoId: 'L8504' }
+        ]
+      },
+      {
+        entity: 'Miracle Theatre (HK) Limited', entityId: 'E1004', partner: '奇迹剧场', partnerId: 'P2004', signingEntity: 'NETSTORY PTE. LTD.', currency: '美元', settleType: '按年',
+        dramas: [
+          { name: '冠军归来', id: 'L6480', cooperation: COOP_MODES[3], guaranteeType: '无保底', guarantee: 0, deduct: false, strategyName: '小程序热度分成', channel: 'tt小程序', ratio: 0.35, base: 5200000, demoId: 'L6480' },
+          { name: '长夜将尽', id: 'L6633', cooperation: COOP_MODES[2], guaranteeType: '独立保底', guarantee: 10000000, deduct: true, strategyName: '主端热度分成F', channel: 'app', ratio: 0.30, base: 3600000, demoId: 'L3076' }
+        ]
+      },
+      {
+        entity: '广州北极星影业有限公司', entityId: 'E1005', partner: '北极星影业', partnerId: 'P2005', signingEntity: '杭州织光映画', currency: '美元', settleType: '按季度',
+        dramas: [
+          { name: '迷雾之心', id: 'L8504', cooperation: COOP_MODES[5], guaranteeType: '独立保底', guarantee: 4000000, deduct: true, strategyName: '主端热度分成C', channel: 'app', ratio: 0.28, base: 720000, demoId: 'L8504' },
+          { name: '破晓时分', id: 'L9087', cooperation: COOP_MODES[0], guaranteeType: '共用保底', guarantee: 5000000, deduct: true, strategyName: 'H5 热度分成C', channel: 'h5', ratio: 0.24, base: 540000, demoId: 'B9152' }
+        ]
+      }
+    ];
+
+    function buildBillRanges(type) {
+      const plan = type === '按月' ? { months: 1, count: 6, year: 2026, month: 4 }
+        : type === '按季度' ? { months: 3, count: 4, year: 2025, month: 9 }
+        : { months: 12, count: 1, year: 2025, month: 0 };
+      const ranges = [];
+      let start = new Date(Date.UTC(plan.year, plan.month, 1));
+      for (let i = 0; i < plan.count; i++) {
+        const end = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + plan.months, 0));
+        ranges.push({ id: dateString(start), start: dateString(start), end: dateString(end), label: `${dateString(start)} 至 ${dateString(end)}` });
+        start = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate() + 1));
+      }
+      return ranges;
+    }
+
+    function addDays(dateStr, days) {
+      return dateString(new Date(new Date(dateStr + 'T00:00:00Z').getTime() + days * 86400000));
+    }
+
+    function buildBills() {
+      BILLS.length = 0;
+      BILL_ENTITIES.forEach(ent => {
+        const ranges = buildBillRanges(ent.settleType);
+        const sharedPool = new Map();
+        const soloPool = new Map();
+        ranges.forEach((range, index) => {
+          const items = ent.dramas.map((drama, di) => {
+            const wave = 1 + 0.16 * Math.sin((index + 1) * 1.7 + di * 2.3);
+            const gross = Math.round(drama.base * wave);
+            let deduction = 0;
+            if (drama.deduct && drama.guarantee > 0) {
+              if (drama.guaranteeType === '共用保底') {
+                const key = ent.entity;
+                if (!sharedPool.has(key)) sharedPool.set(key, drama.guarantee);
+                const rest = sharedPool.get(key);
+                deduction = Math.min(rest, gross);
+                sharedPool.set(key, rest - deduction);
+              } else {
+                const key = drama.id;
+                if (!soloPool.has(key)) soloPool.set(key, drama.guarantee);
+                const rest = soloPool.get(key);
+                deduction = Math.min(rest, gross);
+                soloPool.set(key, rest - deduction);
+              }
+            }
+            const heat = Math.round(gross * 10 / drama.ratio);
+            const dayCount = daysBetween(range.start, range.end);
+            const days = [];
+            for (let d = 0; d < dayCount; d++) {
+              const dailyWave = 1 + .22 * Math.sin((d + di * 3 + 1) / 4.7);
+              days.push({ date: addDays(range.start, d), heat: Math.max(1000, Math.round(heat / dayCount * dailyWave)) });
+            }
+            return {
+              drama: { ...drama, currency: ent.currency, rules: [{ name: drama.strategyName, channel: drama.channel, ratio: drama.ratio }] },
+              gross, deduction, amount: gross - deduction, heat, days
+            };
+          });
+          BILLS.push({
+            id: `${ent.entity}|${ent.settleType}|${range.id}`,
+            code: billCode(ent.settleType, range.id, ent.entity),
+            entity: ent.entity, entityId: ent.entityId, partner: ent.partner, partnerId: ent.partnerId,
+            signingEntity: ent.signingEntity,
+            currency: ent.currency, settleType: ent.settleType,
+            start: range.start, end: range.end, label: range.label,
+            generatedAt: addDays(range.end, 5),
+            status: billStatusOverride.get(`${ent.entity}|${ent.settleType}|${range.id}`) || (index === ranges.length - 1 ? '待结清' : '已结清'),
+            amount: items.reduce((sum, item) => sum + item.amount, 0),
+            items
+          });
+        });
+      });
+      BILLS.sort((a, b) => (a.generatedAt < b.generatedAt ? 1 : a.generatedAt > b.generatedAt ? -1 : a.entity.localeCompare(b.entity)));
+    }
+
+    function entityCode(entity) {
+      const list = [...new Set([...SCRIPTS.map(item => item.entity), ...BILL_ENTITIES.map(item => item.entity)])].sort();
+      return String(list.indexOf(entity) + 1).padStart(2, '0');
+    }
+    function billCode(settleType, start, entity) {
+      return `JS${start.slice(0, 7).replace('-', '')}-${entityCode(entity)}`;
+    }
+
+    function billFmt(bill, cents) { return bill.currency === '人民币' ? cny(cents) : money(cents); }
+
+    function renderBillList() {
+      buildBills();
+      const partners = [...new Set(BILLS.map(b => b.partner))];
+      const entities = [...new Set(BILLS.map(b => b.entity))];
+      const filtered = BILLS.filter(b => {
+        const inMonth = !billFilters.month || (b.start.slice(0, 7) <= billFilters.month && b.end.slice(0, 7) >= billFilters.month);
+        return (!billFilters.partner || b.partner === billFilters.partner)
+          && (!billFilters.entity || b.entity === billFilters.entity)
+          && (!billFilters.status || b.status === billFilters.status)
+          && (!billFilters.settleType || b.settleType === billFilters.settleType)
+          && inMonth;
+      });
+      document.title = '结算单明细 - 结算平台';
+      currentBills = filtered;
+      document.getElementById('main').innerHTML = `
+        <div class="page-heading"><h1 class="page-title">结算单明细</h1></div>
+        <div class="card filter-card">
+          <div class="filter-row">
+            <div class="field"><label>合作商</label><select id="bill-partner" class="select"><option value="">全部合作商</option>${partners.map(v => `<option ${billFilters.partner === v ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+            <div class="field"><label>主体名称</label><select id="bill-entity" class="select" style="min-width:220px"><option value="">全部主体名称</option>${entities.map(v => `<option ${billFilters.entity === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>
+            <div class="field"><label>结算状态</label><select id="bill-status" class="select"><option value="">全部结算状态</option>${['已结清', '待结清'].map(v => `<option ${billFilters.status === v ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+            <div class="field"><label>结算方式</label><select id="bill-settle" class="select"><option value="">全部结算方式</option>${SETTLE_TYPES.map(v => `<option ${billFilters.settleType === v ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+            <div class="field"><label>结算周期</label><input id="bill-month" class="input" type="month" style="width:170px" value="${billFilters.month}"></div>
+            <div class="filter-actions"><button class="btn btn-primary" onclick="applyBillFilters()">查询</button><button class="btn" onclick="resetBillFilters()">重置</button></div>
+          </div>
+        </div>
+        <div class="list-toolbar export-wrap">
+          <button class="btn btn-primary" onclick="toggleExportMenu(event)">数据导出 ▾</button>
+          <div class="export-menu" id="export-menu">
+            <button onclick="openExportBill()">短剧结算单导出</button>
+            <button onclick="openExportDaily()">短剧明细导出</button>
+          </div>
+        </div>
+        <div class="card list-card">
+          <div id="bill-batch-area" class="batch-area" style="display:none"></div>
+          <div class="table-wrap"><table class="list-table" style="min-width:1108px">
+            <colgroup><col style="width:36px"><col style="width:104px"><col style="width:150px"><col style="width:126px"><col style="width:100px"><col style="width:72px"><col style="width:72px"><col style="width:80px"><col style="width:108px"><col style="width:100px"><col style="width:100px"><col style="width:60px"></colgroup>
+            <thead><tr>
+              <th class="check-sticky"><input class="row-check" id="bill-select-all" type="checkbox" aria-label="全选" onchange="toggleBillSelectAll(this.checked)"></th>
+              <th class="bill-col bill-id-col">结算单ID</th><th class="bill-col bill-entity-col">主体名称</th><th class="bill-col bill-period-col">结算周期</th><th>合作商</th><th>结算方式</th><th>结算币种</th><th>结算状态</th><th class="num">实际分成金额<span class="th-note">按结算币种</span></th><th>结算单生成时间</th><th>签约主体</th><th class="op-sticky">操作</th>
+            </tr></thead>
+            <tbody>${filtered.map(b => `<tr>
+              <td class="check-sticky"><input class="row-check bill-check" type="checkbox" data-id="${esc(b.id)}" aria-label="选择结算单" ${selectedBillIds.has(b.id) ? 'checked' : ''} onchange="toggleBillSelect('${esc(b.id)}',this.checked)"></td>
+              <td class="bill-col bill-id-col"><span class="bill-id">${b.code}</span></td>
+              <td class="bill-col bill-entity-col"><div class="entity-name wrap2" title="${esc(b.entity)}">${b.entity}</div></td>
+              <td class="bill-col bill-period-col"><div class="period-two"><div>${b.start}</div><div>至 ${b.end}</div></div></td>
+              <td class="wrap2">${b.partner}</td>
+              <td><span class="settlement-label">${b.settleType}</span></td>
+              <td><span class="settlement-currency">${b.currency}</span></td>
+              <td>${settlementStatusTag(b.status)}</td>
+              <td class="num"><span class="money strong">${billFmt(b, b.amount)}</span></td>
+              <td><span class="recent-cycle">${b.generatedAt}</span></td>
+              <td class="wrap2"><span class="signing-entity">${b.signingEntity}</span></td>
+              <td class="op-sticky"><button class="btn btn-small" onclick="go('#/bill/${encodeURIComponent(b.id)}')">详情</button></td>
+            </tr>`).join('') || `<tr><td colspan="12"><div class="empty">暂无数据</div></td></tr>`}</tbody>
+          </table></div>
         </div>`;
-      }).join('')}</div>`;
+      syncBillBatchUI();
     }
+
+    function applyBillFilters() {
+      billFilters = {
+        partner: document.getElementById('bill-partner').value,
+        entity: document.getElementById('bill-entity').value,
+        status: document.getElementById('bill-status').value,
+        settleType: document.getElementById('bill-settle').value,
+        month: document.getElementById('bill-month').value
+      };
+      selectedBillIds.clear();
+      renderBillList();
+    }
+    function resetBillFilters() {
+      billFilters = { partner: '', entity: '', status: '', settleType: '', month: '' };
+      selectedBillIds.clear();
+      renderBillList();
+    }
+    function toggleBillSelect(id, checked) {
+      if (checked) selectedBillIds.add(id); else selectedBillIds.delete(id);
+      syncBillBatchUI();
+    }
+    function toggleBillSelectAll(checked) {
+      document.querySelectorAll('.bill-check').forEach(input => {
+        input.checked = checked;
+        if (checked) selectedBillIds.add(input.dataset.id); else selectedBillIds.delete(input.dataset.id);
+      });
+      syncBillBatchUI();
+    }
+    function syncBillBatchUI() {
+      const area = document.getElementById('bill-batch-area');
+      if (!area) return;
+      area.style.display = selectedBillIds.size ? 'block' : 'none';
+      area.innerHTML = selectedBillIds.size ? `<div class="batch-actions"><button class="btn btn-small" onclick="billBatchSetStatus('已结算')">标记已结算</button><button class="btn btn-small" onclick="billBatchSetStatus('待结算')">标记待结算</button></div><div class="batch-hint">已选择 ${selectedBillIds.size} 张结算单</div>` : '';
+    }
+    function billBatchSetStatus(status) {
+      BILLS.filter(bill => selectedBillIds.has(bill.id)).forEach(bill => {
+        bill.status = status;
+        billStatusOverride.set(bill.id, status);
+      });
+      selectedBillIds.clear();
+      renderBillList();
+      showToast(`已标记为${status}`);
+    }
+
+    function renderBillDetail(bill) {
+      document.title = '结算单详情 - 结算平台';
+      const fmt = cents => billFmt(bill, cents);
+      document.getElementById('main').innerHTML = `
+        <div class="page-heading detail-heading">
+          <h1 class="page-title"><span>结算单详情</span><span class="detail-title-id">${bill.entity} · ${bill.label}</span></h1>
+          <div class="heading-actions"><button class="btn" onclick="go('#/bills')">返回列表</button></div>
+        </div>
+        <div class="card overview-card">
+          <div class="detail-amount-row">
+            <div class="detail-amount-item"><div class="detail-amount-label">实际分成金额</div><div class="detail-amount-value">${fmt(bill.amount)}<span class="amount-unit">${bill.currency === '人民币' ? '已按当期汇率折算' : 'USD'}</span></div></div>
+          </div>
+        </div>
+        <div class="card base-info-card">
+          <div class="info-grid detail-info-grid">
+            <div><div class="info-label">主体名称</div><div class="info-value">${bill.entity}</div></div>
+            <div><div class="info-label">合作商</div><div class="info-value">${bill.partner}</div></div>
+            <div><div class="info-label">结算周期</div><div class="info-value">${bill.label}</div></div>
+            <div><div class="info-label">结算方式</div><div class="info-value">${bill.settleType}</div></div>
+            <div><div class="info-label">结算币种</div><div class="info-value">${bill.currency}</div></div>
+            <div><div class="info-label">结算状态</div><div class="info-value">${settlementStatusTag(bill.status)}</div></div>
+            <div><div class="info-label">签约主体</div><div class="info-value">${bill.signingEntity}</div></div>
+            <div><div class="info-label">结算单ID</div><div class="info-value">${bill.code}</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">短剧分成明细</div></div>
+          <div class="table-wrap"><table class="list-table" style="min-width:1098px">
+            <colgroup><col style="width:130px"><col style="width:110px"><col style="width:118px"><col style="width:110px"><col style="width:130px"><col style="width:100px"><col style="width:70px"><col style="width:160px"><col style="width:110px"><col style="width:60px"></colgroup>
+            <thead><tr>
+              <th class="sticky-l0">剧本信息</th><th class="num">热力值<span class="th-note">结算周期内总和</span></th><th class="num">本期应分成金额<span class="th-note">按结算币种</span></th><th class="num">扣减保底<span class="th-note">按结算币种</span></th><th>合作模式</th><th>保底规则</th><th>是否扣减保底</th><th>分成策略</th><th class="num">实际分成金额</th><th class="op-sticky">操作</th>
+            </tr></thead>
+            <tbody>${bill.items.map(item => {
+              const sc = item.drama;
+              return `<tr>
+                <td class="sticky-l0"><div class="script-cell-simple"><span class="script-name">${sc.name}</span><div class="script-id">${sc.id}</div></div></td>
+                <td class="num"><span class="heat-value">${formatHeat(item.heat)}</span></td>
+                <td class="num"><span class="money">${fmt(item.gross)}</span></td>
+                <td class="num">${item.deduction ? `<span class="money">${fmt(item.deduction)}</span>` : '<span class="muted">—</span>'}</td>
+                <td><span class="coop-mode">${sc.cooperation}</span></td>
+                <td class="guarantee-cell">${guaranteeCell(sc)}</td>
+                <td><span class="deduct-text">${sc.deduct ? '是' : '否'}</span></td>
+                <td class="strategy-col">${strategyCell(sc)}</td>
+                <td class="num"><span class="money strong">${fmt(item.amount)}</span></td>
+                <td class="op-sticky"><button class="btn btn-small" onclick="go('#/script/${sc.demoId}')">详情</button></td>
+              </tr>`;
+            }).join('')}</tbody>
+          </table></div>
+        </div>`;
+    }
+
+    function syncNav(name) {
+      const target = name === 'bills' || name === 'bill' ? 'bills' : 'scripts';
+      document.querySelectorAll('.nav-child').forEach(btn => btn.classList.toggle('active', btn.dataset.nav === target));
+    }
+
     function renderScriptList() {
       const partners = [...new Set(SCRIPTS.map(s => s.partner))];
       const entities = [...new Set(SCRIPTS.map(s => s.entity))];
       const filtered = SCRIPTS.filter(s => {
         const keyword = listFilters.keyword.toLowerCase();
-        return (!keyword || `${s.name}${s.id}${s.en}`.toLowerCase().includes(keyword))
+        return (!keyword || `${s.name}${s.id}`.toLowerCase().includes(keyword))
           && (!listFilters.partner || s.partner === listFilters.partner)
           && (!listFilters.cooperation || s.cooperation === listFilters.cooperation)
           && (!listFilters.entity || s.entity === listFilters.entity)
-          && (!listFilters.settlementStatus || s.settlementStatus === listFilters.settlementStatus)
-          && (!listFilters.mode || s.rules.some(rule => rule.mode === listFilters.mode));
+          && (!listFilters.status || s.settlementStatus === listFilters.status);
       });
-      document.title = '分成明细 - 结算平台';
+      document.title = '剧分成明细 - 结算平台';
       document.getElementById('main').innerHTML = `
-        <div class="page-heading"><h1 class="page-title">分成明细</h1></div>
+        <div class="page-heading"><h1 class="page-title">剧分成明细</h1></div>
         <div class="card filter-card">
           <div class="filter-row">
             <div class="field"><label>剧本信息</label><input id="filter-keyword" class="input" value="${esc(listFilters.keyword)}" onkeydown="if(event.key==='Enter')applyFilters()"></div>
-            <div class="field"><label>合作商</label><select id="filter-partner" class="select"><option value="">全部合作商</option>${partners.map(p=>`<option ${listFilters.partner===p?'selected':''}>${p}</option>`).join('')}</select></div>
-            <div class="field"><label>合作模式</label><select id="filter-cooperation" class="select"><option value="">全部合作模式</option>${['剧本','成品剧','承制剧'].map(v=>`<option value="${v}" ${listFilters.cooperation===v?'selected':''}>${v}</option>`).join('')}</select></div>
-            <div class="field"><label>主体名称</label><select id="filter-entity" class="select"><option value="">全部主体名称</option>${entities.map(v=>`<option value="${esc(v)}" ${listFilters.entity===v?'selected':''}>${v}</option>`).join('')}</select></div>
-            <div class="field"><label>结算状态</label><select id="filter-settlement-status" class="select"><option value="">全部结算状态</option>${['已结清','待结清'].map(v=>`<option value="${v}" ${listFilters.settlementStatus===v?'selected':''}>${v}</option>`).join('')}</select></div>
-            <div class="field"><label>分成方式</label><select id="filter-mode" class="select"><option value="">全部分成方式</option>${Object.entries(MODE).map(([k,v])=>`<option value="${k}" ${listFilters.mode===k?'selected':''}>${v.name}</option>`).join('')}</select></div>
-            <div class="filter-actions"><button class="btn btn-primary" onclick="applyFilters()">${icon('search')}查询</button><button class="btn" onclick="resetFilters()">${icon('reset')}重置</button></div>
+            <div class="field"><label>合作商</label><select id="filter-partner" class="select"><option value="">全部合作商</option>${partners.map(p => `<option ${listFilters.partner === p ? 'selected' : ''}>${p}</option>`).join('')}</select></div>
+            <div class="field"><label>合作模式</label><select id="filter-cooperation" class="select" style="min-width:260px"><option value="">全部合作模式</option>${COOP_MODES.map(v => `<option ${listFilters.cooperation === v ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+            <div class="field"><label>主体名称</label><select id="filter-entity" class="select" style="min-width:220px"><option value="">全部主体名称</option>${entities.map(v => `<option ${listFilters.entity === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>
+            <div class="field"><label>结算状态</label><select id="filter-status" class="select"><option value="">全部结算状态</option>${['已结清', '待结清'].map(v => `<option ${listFilters.status === v ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+            <div class="filter-actions"><button class="btn btn-primary" onclick="applyFilters()">查询</button><button class="btn" onclick="resetFilters()">重置</button></div>
           </div>
         </div>
         <div class="card list-card">
-          <div id="batch-area" class="batch-area" style="display:none"></div>
-          <div class="table-wrap"><table class="list-table" style="min-width:1542px">
-            <colgroup><col style="width:36px"><col style="width:110px"><col style="width:64px"><col style="width:74px"><col style="width:140px"><col style="width:112px"><col style="width:70px"><col style="width:74px"><col style="width:84px"><col style="width:60px"><col style="width:240px"><col style="width:80px"><col style="width:112px"><col style="width:112px"><col style="width:112px"><col style="width:62px"></colgroup>
+          <div class="table-wrap"><table class="list-table" style="min-width:1516px">
+            <colgroup><col style="width:90px"><col style="width:134px"><col style="width:86px"><col style="width:90px"><col style="width:88px"><col style="width:72px"><col style="width:82px"><col style="width:106px"><col style="width:116px"><col style="width:208px"><col style="width:66px"><col style="width:108px"><col style="width:108px"><col style="width:104px"><col style="width:58px"></colgroup>
             <thead><tr>
-            <th class="check-sticky"><input class="row-check" id="select-all" type="checkbox" aria-label="全选" onchange="toggleSelectAll(this.checked)"></th><th class="sticky-l">剧本信息</th><th>合作模式</th><th>合作商</th><th>主体名称</th><th>签约主体</th><th>结算币种</th><th>结算状态</th><th>保底规则</th><th>是否扣减保底</th><th>分成渠道及详情</th><th>结算方式</th><th class="num">总分成金额<span class="th-note">按结算币种</span></th><th class="num">已结算金额<span class="th-note">按结算币种</span></th><th>最近结算周期</th><th class="op-sticky">操作</th>
-          </tr></thead><tbody>${filtered.map(s=>`<tr>
-            <td class="check-sticky"><input class="row-check item-check" type="checkbox" data-id="${s.id}" aria-label="选择 ${s.name}" ${selectedScriptIds.has(s.id)?'checked':''} onchange="toggleSelect('${s.id}',this.checked)"></td>
-            <td class="sticky-l"><div class="script-cell-simple"><span class="script-name">${s.name}</span><div class="script-id">${s.id}</div></div></td>
-            <td><span class="tag tag-gray">${s.cooperation}</span></td>
-            <td>${s.partner}</td>
-            <td>${entityCell(s)}</td>
-            <td><span class="signing-entity">${s.signingEntity}</span></td>
-            <td><span class="settlement-currency">${s.settlementCurrency}</span></td>
-            <td>${settlementStatusTag(s.settlementStatus)}</td>
-            <td class="guarantee-cell">${guaranteeCell(s)}</td>
-            <td><span class="deduct-text">${s.deduct ? '是' : '否'}</span></td>
-            <td class="rules-cell">${rulesCell(s)}</td>
-            <td><span class="settlement-label">${s.settlementLabel}</span></td>
-            <td class="num"><span class="money strong">${settlementMoney(s, s.totalShare, s.totalShareCNY)}</span></td>
-            <td class="num"><span class="money">${settlementMoney(s, displayPaid(s), s.paidCNY)}</span></td>
-            <td><span class="recent-cycle">${s.recentCycle}</span></td>
-            <td class="op-sticky"><button class="btn btn-small" onclick="go('#/script/${s.id}')">详情</button></td>
-          </tr>`).join('') || `<tr><td colspan="16"><div class="empty">暂无数据</div></td></tr>`}</tbody></table></div>
+              <th class="sticky-l0">剧本信息</th><th>合作模式</th><th>合作商</th><th>主体名称</th><th>签约主体</th><th>结算币种</th><th>结算状态</th><th>保底规则</th><th>是否扣减保底</th><th>分成策略</th><th>结算方式</th>
+              <th class="num">总分成金额<span class="th-note">按结算币种</span></th><th class="num">已结算金额<span class="th-note">按结算币种</span></th><th>最近结算周期</th><th class="op-sticky">操作</th>
+            </tr></thead>
+            <tbody>${filtered.map(s => `<tr>
+              <td class="sticky-l0"><div class="script-cell-simple"><span class="script-name">${s.name}</span><div class="script-id">${s.id}</div></div></td>
+              <td><span class="coop-mode">${s.cooperation}</span></td>
+              <td>${s.partner}</td>
+              <td><div class="entity-name" title="${esc(s.entity)}">${s.entity}</div></td>
+              <td><span class="signing-entity">${s.signingEntity}</span></td>
+              <td><span class="settlement-currency">${s.currency}</span></td>
+              <td>${settlementStatusTag(s.settlementStatus)}</td>
+              <td class="guarantee-cell">${guaranteeCell(s)}</td>
+              <td><span class="deduct-text">${s.deduct ? '是' : '否'}</span></td>
+              <td class="strategy-col">${strategyCell(s)}</td>
+              <td><span class="settlement-label">${s.settleType}</span></td>
+              <td class="num"><span class="money strong">${formatAmount(s, s.totalShare)}</span></td>
+              <td class="num"><span class="money">${formatAmount(s, s.paid)}</span></td>
+              <td><span class="recent-cycle">${s.recentCycle}</span></td>
+              <td class="op-sticky"><button class="btn btn-small" onclick="go('#/script/${s.id}')">详情</button></td>
+            </tr>`).join('') || `<tr><td colspan="15"><div class="empty">暂无数据</div></td></tr>`}</tbody>
+          </table></div>
         </div>`;
-      syncBatchUI();
     }
+
     function applyFilters() {
       listFilters = {
         keyword: document.getElementById('filter-keyword').value.trim(),
         partner: document.getElementById('filter-partner').value,
         cooperation: document.getElementById('filter-cooperation').value,
         entity: document.getElementById('filter-entity').value,
-        settlementStatus: document.getElementById('filter-settlement-status').value,
-        mode: document.getElementById('filter-mode').value
+        status: document.getElementById('filter-status').value
       };
+      renderScriptList();
+    }
+    function resetFilters() {
+      listFilters = { keyword: '', partner: '', cooperation: '', entity: '', status: '' };
       selectedScriptIds.clear();
       renderScriptList();
     }
-    function resetFilters() { listFilters = { keyword:'',partner:'',cooperation:'',entity:'',settlementStatus:'',mode:'' }; selectedScriptIds.clear(); renderScriptList(); }
-    function getSelectedScripts() {
-      return SCRIPTS.filter(script => selectedScriptIds.has(script.id));
+    function toggleExportMenu(event) {
+      event.stopPropagation();
+      document.getElementById('export-menu')?.classList.toggle('open');
     }
-    function syncBatchUI() {
-      const selected = getSelectedScripts();
-      const invalid = new Set(selected.map(script => script.settlementLabel)).size > 1;
-      const area = document.getElementById('batch-area');
-      if (area) {
-        area.style.display = selected.length ? 'block' : 'none';
-        area.innerHTML = selected.length ? `<div class="batch-actions">
-          <button class="btn btn-small ${invalid ? 'batch-invalid' : ''}" onclick="batchSetStatus('已结算')">标记已结算</button>
-          <button class="btn btn-small ${invalid ? 'batch-invalid' : ''}" onclick="batchSetStatus('待结算')">标记待结算</button>
-        </div><div class="batch-hint ${invalid ? 'invalid' : ''}">只能选择结算方式相同的数据</div>` : '';
-      }
-      const rowChecks = [...document.querySelectorAll('.item-check')];
-      const selectAll = document.getElementById('select-all');
-      if (selectAll) {
-        selectAll.checked = rowChecks.length > 0 && rowChecks.every(item => item.checked);
-        selectAll.indeterminate = rowChecks.some(item => item.checked) && !selectAll.checked;
-      }
+
+    function billGuaranteeDetail(bill, drama) {
+      if (drama.guaranteeType === '无保底') return '';
+      const amount = billFmt(bill, drama.guarantee);
+      if (drama.guaranteeType === '独立保底') return amount;
+      const ent = BILL_ENTITIES.find(item => item.entity === bill.entity);
+      const peers = (ent ? ent.dramas : [])
+        .filter(item => item.guaranteeType === '共用保底' && item.id !== drama.id)
+        .map(item => `${item.id}_${item.name}`);
+      return peers.length ? `${amount}；${peers.join('、')}` : amount;
     }
-    function toggleSelect(id, checked) {
-      if (checked) selectedScriptIds.add(id); else selectedScriptIds.delete(id);
-      syncBatchUI();
-    }
-    function toggleSelectAll(checked) {
-      document.querySelectorAll('.item-check').forEach(item => {
-        item.checked = checked;
-        if (checked) selectedScriptIds.add(item.dataset.id); else selectedScriptIds.delete(item.dataset.id);
+
+    function openExportBill() {
+      document.getElementById('export-menu')?.classList.remove('open');
+      const rows = [];
+      currentBills.forEach(bill => {
+        bill.items.forEach(item => rows.push({ bill, item }));
       });
-      syncBatchUI();
-    }
-    function batchSetStatus(status) {
-      const selected = getSelectedScripts();
-      if (!selected.length) return;
-      if (new Set(selected.map(script => script.settlementLabel)).size > 1) {
-        openBatchError();
-        return;
-      }
-      const sourceStatus = status === '已结算' ? '待结算' : '已结算';
-      const options = new Map();
-      selected.forEach(script => {
-        script.cycles.filter(cycle => cycle.status === sourceStatus).forEach(cycle => options.set(cycle.id, { id: cycle.id, label: cycle.label }));
-      });
-      window.__cycleBatchPicker = { status, selectedIds: selected.map(script => script.id), options: [...options.values()], chosen: new Set() };
-      document.getElementById('modal-root').innerHTML = `<div class="modal-mask" onclick="if(event.target===this)closeModal()"><div class="modal modal-small" role="dialog" aria-modal="true" aria-label="标记${status}">
-        <div class="modal-head"><div class="modal-title">标记${status}</div><button class="modal-close" onclick="closeModal()">${icon('close',17)}</button></div>
+      const preview = rows.slice(0, 50);
+      document.getElementById('modal-root').innerHTML = `<div class="modal-mask" onclick="if(event.target===this)closeModal()"><div class="modal" style="width:min(1560px,96vw)" role="dialog" aria-modal="true" aria-label="短剧结算单导出">
+        <div class="modal-head"><div class="modal-title">短剧结算单导出</div><button class="modal-close" onclick="closeModal()">×</button></div>
         <div class="modal-body">
-          <div class="picker-field-label">结算周期</div>
-          <div class="multi-select" id="cycle-batch-select">
-            <button class="multi-trigger" type="button" onclick="toggleCycleBatchMenu(event)"><span id="cycle-batch-label">请选择结算周期</span>${icon('arrow',14)}</button>
-            <div class="multi-menu" id="cycle-batch-menu">
-              ${window.__cycleBatchPicker.options.map(option => `<label class="multi-option"><input type="checkbox" value="${option.id}" onchange="toggleCycleBatchOption(this.value,this.checked)"><span>${option.label}</span></label>`).join('') || '<div class="multi-empty">暂无可选结算周期</div>'}
-            </div>
-          </div>
-        </div>
-        <div class="modal-foot"><button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" id="cycle-batch-confirm" onclick="applyCycleBatchStatus()" disabled>确定</button></div>
-      </div></div>`;
-      document.body.style.overflow = 'hidden';
-    }
-    function toggleCycleBatchMenu(event) {
-      event.stopPropagation();
-      document.getElementById('cycle-batch-select')?.classList.toggle('open');
-    }
-    function toggleCycleBatchOption(id, checked) {
-      const picker = window.__cycleBatchPicker;
-      if (!picker) return;
-      if (checked) picker.chosen.add(id); else picker.chosen.delete(id);
-      document.getElementById('cycle-batch-label').textContent = picker.chosen.size ? `已选 ${picker.chosen.size} 项` : '请选择结算周期';
-      document.getElementById('cycle-batch-confirm').disabled = picker.chosen.size === 0;
-    }
-    function applyCycleBatchStatus() {
-      const picker = window.__cycleBatchPicker;
-      if (!picker || !picker.chosen.size) return;
-      picker.selectedIds.map(getScript).filter(Boolean).forEach(script => {
-        script.cycles.forEach(cycle => {
-          if (picker.chosen.has(cycle.id) && cycle.status !== '无需结算') cycle.status = picker.status;
-        });
-        recalculateScriptSettlement(script);
-      });
-      selectedScriptIds.clear();
-      closeModal();
-      renderScriptList();
-      showToast(`已标记为${picker.status}`);
-    }
-    function openBatchError() {
-      document.getElementById('modal-root').innerHTML = `<div class="modal-mask" onclick="if(event.target===this)closeModal()"><div class="modal modal-small" role="dialog" aria-modal="true" aria-label="无法标记">
-        <div class="modal-head"><div class="modal-title">无法标记结算状态</div><button class="modal-close" onclick="closeModal()">${icon('close',17)}</button></div>
-        <div class="modal-body"><div class="batch-error-text">只能选择结算方式相同的数据。</div></div>
-        <div class="modal-foot"><button class="btn" onclick="closeModal()">知道了</button></div>
-      </div></div>`;
-      document.body.style.overflow = 'hidden';
-    }
-    function detailGuarantee(script) {
-      if (script.guaranteeType === '共用保底') return `<span class="tag tag-blue">共用保底</span><button class="link-btn" onclick="openSharedGuarantee('${script.id}')">查看</button>`;
-      if (script.guaranteeType === '独立保底') return `<span class="tag tag-gray">独立保底</span><strong class="detail-guarantee-value">${money(script.guarantee)}</strong>`;
-      return `<span class="tag tag-gray">无保底</span>`;
-    }
-    function detailRules(script) {
-      return `<div class="detail-rule-grid">${script.rules.map(rule => {
-        const tier = rule.tierKey ? TIERS[rule.tierKey] : null;
-        const amountMode = ['bonus','incentive'].includes(rule.mode);
-        return `<div class="detail-rule-card">
-          <div class="detail-rule-head"><span>${MODE[rule.mode].name}</span><span class="rule-channel">${rule.channel}</span></div>
-          ${tier ? `<table class="inline-tier-table"><thead><tr><th>档位</th><th>累计实际广告消耗区间</th><th>${amountMode ? '分成金额' : '分成比例'}</th></tr></thead><tbody>${tier.rows.map(row => `<tr><td>${row.name}</td><td>${row.range}</td><td><strong>${row.value}</strong></td></tr>`).join('')}</tbody></table>` : `<div class="detail-ratio"><span>分成比例</span><strong>${rule.value}</strong></div>`}
-        </div>`;
-      }).join('')}</div>`;
-    }
-    function plainFormulaText(script) {
-      const clauses = script.rules.map(rule => {
-        const ratio = rule.value || '';
-        if (rule.mode === 'profit') return `${rule.channel} 渠道先算净利润（流水减广告消耗和总成本），再按 ${ratio} 分成`;
-        if (rule.mode === 'revenue') return `${rule.channel} 渠道按流水（充值减退款再乘 70%）的 ${ratio} 分成`;
-        if (rule.mode === 'spend') return `${rule.channel} 渠道按实际广告消耗（原始消耗乘 90%）的 ${ratio} 分成`;
-        if (rule.mode === 'tiered') return `${rule.channel} 渠道按累计广告消耗分段计算，具体区间和比例见下方档位表`;
-        if (rule.mode === 'bonus') return `${rule.channel} 渠道按累计广告消耗达到的档位给一笔固定奖励`;
-        return `${rule.channel} 渠道按投放期累计广告消耗达到的档位给一笔一次性奖励`;
-      });
-      const guaranteeText = script.deduct
-        ? `扣掉合同保底 ${money(script.guarantee)} 和之前已经结算过的钱`
-        : '扣掉之前已经结算过的钱';
-      const fxText = isCNY(script) ? '结算币种是人民币，所以扣完保底后的最终金额要乘当期汇率换成人民币，前面的消耗、流水、利润都还是按美元算。' : '';
-      return `这部剧按渠道分别计算：${clauses.join('；')}。各渠道算出的分成相加后，再${guaranteeText}，剩下的就是本期分成金额。如果算出来是负数，本期按 0 结算，不会留到下次抵扣。${fxText}`;
-    }
-    function baseMetricCard(label, value, scriptId, metric, tooltip) {
-      return `<div class="metric-card base-metric">
-        <div class="metric-card-label"><span>${label}</span><span class="amount-unit">USD</span>${tooltip ? `<button class="metric-help" type="button" aria-label="查看计算说明" onclick="toggleMetricTip(event,this)">?</button>` : ''}</div>
-        <div class="metric-card-value">${money(value)}</div>
-        <button class="link-btn" onclick="openBaseMetric('${scriptId}','${metric}')">分渠道数据</button>
-        ${tooltip ? `<div class="metric-tip">${tooltip}</div>` : ''}
-      </div>`;
-    }
-    function toggleMetricTip(event, button) {
-      event.stopPropagation();
-      const card = button.closest('.base-metric');
-      const open = card.classList.contains('tip-open');
-      document.querySelectorAll('.base-metric.tip-open').forEach(item => item.classList.remove('tip-open'));
-      if (!open) card.classList.add('tip-open');
-    }
-    function toggleInlineHelp(event, button) {
-      event.stopPropagation();
-      const wrapper = button.closest('.inline-help');
-      const open = wrapper.classList.contains('tip-open');
-      document.querySelectorAll('.inline-help.tip-open').forEach(item => item.classList.remove('tip-open'));
-      if (!open) wrapper.classList.add('tip-open');
-    }
-    function cycleMetricCell(value, scriptId, cycleId, metric) {
-      return `<div class="cycle-metric"><span class="money">${money(value)}</span><button class="link-btn" onclick="openCycleMetric('${scriptId}','${cycleId}','${metric}')">查看</button></div>`;
-    }
-    function tierCumulativeBlock(script) {
-      const tierRules = script.rules.filter(rule => rule.tierKey);
-      if (!tierRules.length) return '';
-      const cumulative = script.cycles[script.cycles.length - 1]?.cumulative.actual || 0;
-      const thresholds = {
-        tierA: [0, 1000000, 10000000],
-        tierB: [0, 2000000, 12000000],
-        bonusA: [0, 1000000, 4000000],
-        bonusB: [0, 1500000, 5000000],
-        incentiveA: [0, 1000000, 4000000]
-      };
-      const rows = tierRules.map(rule => {
-        const tier = TIERS[rule.tierKey];
-        const bounds = thresholds[rule.tierKey] || [];
-        let tierIndex = 0;
-        bounds.forEach((minimum, index) => { if (cumulative >= minimum) tierIndex = index; });
-        const row = tier.rows[tierIndex] || tier.rows[0];
-        return `<tr><td>${tier.label}</td><td>${MODE[rule.mode].name}</td><td>${rule.channel}</td><td>${money(cumulative)}</td><td>${row.name}<div class="subtext">${row.range}</div></td><td><strong>${row.value}</strong></td></tr>`;
-      }).join('');
-      return `<div class="card tier-cumulative-card"><div class="card-head"><div class="card-title">阶梯累计数据</div></div>
-        <div class="table-wrap"><table class="tier-cumulative-table"><thead><tr><th>档位方案</th><th>分成方式</th><th>渠道</th><th>累计实际广告消耗</th><th>当前档位</th><th>比例 / 金额</th></tr></thead><tbody>${rows}</tbody></table></div>
-      </div>`;
-    }
-    function syncCycleBatchUI(scriptId) {
-      const script = getScript(scriptId);
-      if (!script) return;
-      if (cycleSelectionScriptId !== scriptId) {
-        selectedCycleIds.clear();
-        cycleSelectionScriptId = scriptId;
-      }
-      const selected = script.cycles.filter(cycle => selectedCycleIds.has(cycle.id));
-      const area = document.getElementById('cycle-batch-area');
-      if (area) {
-        area.style.display = selected.length ? 'block' : 'none';
-        area.innerHTML = selected.length ? `<div class="batch-actions"><button class="btn btn-small" onclick="cycleBatchSetStatus('已结算')">标记已结算</button><button class="btn btn-small" onclick="cycleBatchSetStatus('待结算')">标记待结算</button></div>` : '';
-      }
-      const checks = [...document.querySelectorAll('.cycle-check')];
-      const selectAll = document.getElementById('cycle-select-all');
-      if (selectAll) {
-        selectAll.checked = checks.length > 0 && checks.every(item => item.checked);
-        selectAll.indeterminate = checks.some(item => item.checked) && !selectAll.checked;
-      }
-    }
-    function toggleCycleSelect(id, checked) {
-      if (checked) selectedCycleIds.add(id); else selectedCycleIds.delete(id);
-      syncCycleBatchUI(cycleSelectionScriptId);
-    }
-    function toggleAllCycles(checked) {
-      document.querySelectorAll('.cycle-check').forEach(item => {
-        item.checked = checked;
-        if (checked) selectedCycleIds.add(item.dataset.id); else selectedCycleIds.delete(item.dataset.id);
-      });
-      syncCycleBatchUI(cycleSelectionScriptId);
-    }
-    function cycleBatchSetStatus(status) {
-      const script = getScript(cycleSelectionScriptId);
-      if (!script) return;
-      script.cycles.forEach(cycle => { if (selectedCycleIds.has(cycle.id)) cycle.status = status; });
-      recalculateScriptSettlement(script);
-      selectedCycleIds.clear();
-      renderScriptDetail(script);
-      showToast(`已标记为${status}`);
-    }
-
-    function renderScriptDetail(script) {
-      const m = script.total.metrics;
-      document.getElementById('main').innerHTML = `
-        <div class="page-heading detail-heading">
-          <h1 class="page-title"><span>${script.name}</span><span class="detail-title-id">${script.id}</span></h1>
-          <div class="heading-actions"><button class="btn" onclick="go('#/scripts')">${icon('back')}返回列表</button></div>
-        </div>
-        <div class="card overview-card">
-          <div class="detail-amount-row">
-            <div class="detail-amount-item"><div class="detail-amount-label">总分成金额</div><div class="detail-amount-value">${settlementMoney(script, script.totalShare, script.totalShareCNY)}<span class="amount-unit">${isCNY(script) ? '按各期汇率折算' : 'USD'}</span></div></div>
-            <div class="detail-amount-item"><div class="detail-amount-label">已结算金额</div><div class="detail-amount-value">${settlementMoney(script, displayPaid(script), script.paidCNY)}<span class="amount-unit">${isCNY(script) ? '按各期汇率折算' : 'USD'}</span></div></div>
-          </div>
-          <div class="metric-grid core-metrics overview-metrics">
-            ${baseMetricCard('媒体广告消耗',m.media,script.id,'media','')}
-            ${baseMetricCard('实际广告消耗',m.actual,script.id,'actual','原始广告消耗 × 0.9')}
-            ${baseMetricCard('流水',m.revenue,script.id,'revenue','（充值 − 退款）× 0.7')}
-            ${baseMetricCard('净利润',m.profit,script.id,'profit','流水 − 原始广告消耗 − 总成本')}
-          </div>
-        </div>
-        <div class="card base-info-card">
-          <div class="info-grid detail-info-grid">
-            <div><div class="info-label">合作商</div><div class="info-value">${script.partner}</div></div>
-            <div><div class="info-label">合作模式</div><div class="info-value">${script.cooperation}</div></div>
-            <div><div class="info-label">主体名称</div><div class="info-value">${script.entity}</div></div>
-            <div><div class="info-label">签约主体</div><div class="info-value">${script.signingEntity}</div></div>
-            <div><div class="info-label">结算币种</div><div class="info-value">${script.settlementCurrency}</div></div>
-            <div><div class="info-label">保底规则</div><div class="info-value detail-guarantee">${detailGuarantee(script)}</div></div>
-            <div><div class="info-label">是否扣减保底</div><div class="info-value">${script.deduct ? '是' : '否'}</div></div>
-            <div><div class="info-label">结算方式</div><div class="info-value">${script.settlementLabel}</div></div>
-          </div>
-        </div>
-        <div class="formula-bar plain-formula">${icon('info',18)}<div><div class="plain-formula-title">分成计算方式</div><p>${plainFormulaText(script)}</p></div></div>
-        <div class="card channel-detail-card">
-          <div class="card-head"><div class="card-title">分成渠道及详情</div></div>
-          <div class="channel-detail-body">${detailRules(script)}</div>
-        </div>
-        <div class="cost-strip moved-cost-strip">
-          <strong>总成本 ${money(script.totalCost)}</strong><span>=</span><span>拍摄制作 ${money(script.production)}</span><span>+</span><span>其他成本 ${money(script.other)}</span><span>+</span>
-          <span class="translation-cost">翻译成本 ${money(script.translation)}<button class="link-btn" onclick="openTranslation('${script.id}')">详情</button></span>
-        </div>
-        <div class="card cycle-card">
-          <div class="card-head"><div class="card-title">结算周期明细</div></div>
-          <div id="cycle-batch-area" class="batch-area cycle-batch-area" style="display:none"></div>
-          <div class="table-wrap"><table class="cycle-table" style="min-width:${hasTierRules(script) ? 1088 : 958}px">
-            <colgroup><col style="width:32px"><col style="width:128px"><col style="width:76px"><col style="width:132px"><col style="width:78px"><col style="width:78px"><col style="width:70px"><col style="width:66px"><col style="width:78px"><col style="width:82px">${hasTierRules(script) ? '<col style="width:134px">' : ''}<col style="width:76px"><col style="width:58px"></colgroup>
+          <div class="export-hint">导出列表中筛选的所有短剧维度的结算单数据。导出表单样式为：</div>
+          <div class="export-scroll"><table>
             <thead><tr>
-            <th class="cycle-check-col cycle-sticky-check"><input class="row-check" id="cycle-select-all" type="checkbox" aria-label="全选结算周期" onchange="toggleAllCycles(this.checked)"></th>
-            <th class="cycle-period-col">结算周期</th><th>状态</th><th class="num">本期分成金额<span class="th-note">按结算币种</span></th>
-            <th class="num ${settlementRelatedClass(script,'media')}">媒体广告消耗</th><th class="num ${settlementRelatedClass(script,'actual')}">实际广告消耗</th>
-            <th class="num">充值</th><th class="num">退款</th><th class="num ${settlementRelatedClass(script,'revenue')}">流水</th><th class="num ${settlementRelatedClass(script,'profit')}">${profitHelpHeader()}</th>
-            ${hasTierRules(script) ? '<th>命中档位</th>' : ''}<th class="num">扣减保底<span class="th-note">USD</span></th><th class="cycle-op-col">操作</th>
-          </tr></thead>
-          <tbody>${script.cycles.map(c=>`<tr>
-            <td class="cycle-check-col cycle-sticky-check"><input class="row-check cycle-check" type="checkbox" data-id="${c.id}" aria-label="选择 ${c.label}" ${selectedCycleIds.has(c.id)?'checked':''} onchange="toggleCycleSelect('${c.id}',this.checked)"></td>
-            <td class="cycle-period-col"><div class="cycle-period">${c.label}</div></td><td>${statusTag(c.status)}</td>
-            <td class="num">${cyclePayableCell(script, c)}</td>
-            <td class="num ${settlementRelatedClass(script,'media')}">${cycleMetricCell(c.metrics.media,script.id,c.id,'media')}</td>
-            <td class="num ${settlementRelatedClass(script,'actual')}">${cycleMetricCell(c.metrics.actual,script.id,c.id,'actual')}</td>
-            <td class="num">${cycleMetricCell(c.metrics.recharge,script.id,c.id,'recharge')}</td>
-            <td class="num">${cycleMetricCell(c.metrics.refund,script.id,c.id,'refund')}</td>
-            <td class="num ${settlementRelatedClass(script,'revenue')}">${cycleMetricCell(c.metrics.revenue,script.id,c.id,'revenue')}</td>
-            <td class="num ${settlementRelatedClass(script,'profit')}">${cycleMetricCell(c.metrics.profit,script.id,c.id,'profit')}</td>
-            ${hasTierRules(script) ? `<td class="tier-hit-cell">${tierHitCell(script,c)}</td>` : ''}
-            <td class="num"><span class="guarantee-deduction">${guaranteeDeductionCell(script,c)}</span></td>
-            <td class="cycle-op-col"><button class="btn btn-small" onclick="dailyPage=1;go('#/cycle/${script.id}/${c.id}')">日维度</button></td>
-          </tr>`).join('')}</tbody></table></div>
-        </div>`;
-      syncCycleBatchUI(script.id);
-    }
-    function relatedMetricKeys(script) {
-      const metrics = new Set();
-      script.rules.forEach(rule => {
-        if (rule.mode === 'profit') metrics.add('profit');
-        else if (rule.mode === 'revenue') metrics.add('revenue');
-        else metrics.add('actual');
-      });
-      return metrics;
-    }
-    function settlementRelatedClass(script, metric) {
-      return relatedMetricKeys(script).has(metric) ? 'is-related' : '';
-    }
-    function hasTierRules(script) {
-      return script.rules.some(rule => rule.tierKey);
-    }
-    function profitHelpHeader() {
-      return `净利润<span class="inline-help"><button class="metric-help" type="button" aria-label="净利润说明" onclick="toggleInlineHelp(event,this)">?</button><span class="inline-tip">已扣减总成本</span></span>`;
-    }
-    function guaranteeDeductionCell(script, cycle) {
-      if (!script.deduct || script.guaranteeType === '无保底' || !script.guarantee) return '<span class="muted">—</span>';
-      return money(cycle.guaranteeDeduction || 0);
-    }
-    function tierHitCell(script, cycle) {
-      const previousCycle = cycle.index === 0 ? null : script.cycles[cycle.index - 1];
-      const lines = [];
-      script.rules.filter(rule => rule.tierKey).forEach(rule => {
-        const tier = TIERS[rule.tierKey];
-        const limits = TIER_BOUNDS[rule.tierKey];
-        if (!tier || !limits) return;
-        const currentChannel = cycle.cumulativeChannels.find(channel => channel.name === rule.channel);
-        const previousChannel = previousCycle?.cumulativeChannels.find(channel => channel.name === rule.channel);
-        const currentActual = currentChannel?.actual || 0;
-        const previousActual = previousChannel?.actual || 0;
-        if (rule.mode === 'tiered') {
-          limits.forEach(([low, high], index) => {
-            const amount = Math.max(0, Math.min(currentActual, high) - Math.max(previousActual, low));
-            if (amount > 0) lines.push(`<div class="tier-hit-line"><span>${tier.rows[index].range}</span><strong>${money(amount)}</strong></div>`);
-          });
-        } else {
-          let index = 0;
-          limits.forEach(([low], itemIndex) => { if (currentActual >= low) index = itemIndex; });
-          lines.push(`<div class="tier-hit-line"><span>${tier.rows[index].range}</span><strong>${tier.rows[index].value}</strong></div>`);
-        }
-      });
-      return lines.length ? `<div class="tier-hit-lines">${lines.join('')}</div>` : '<span class="muted">—</span>';
-    }
-    function summaryMetric(label, value, scriptId, metric) {
-      return `<div class="metric-card"><div class="metric-card-label"><span>${label}</span><span>USD</span></div><div class="metric-card-value" style="${metric==='profit'&&value<0?'color:var(--red)':''}">${money(value)}</div><button class="link-btn" onclick="openChannels('${scriptId}','all','all','${metric}')">查看分渠道数据</button></div>`;
-    }
-
-    function renderCycleDetail(script, cycle) {
-      const pageSize = 10;
-      const pageCount = Math.ceil(cycle.days.length / pageSize);
-      dailyPage = Math.max(1, Math.min(dailyPage,pageCount));
-      const visibleDays = cycle.days.slice((dailyPage-1)*pageSize,dailyPage*pageSize);
-      document.getElementById('main').innerHTML = `
-        <div class="page-heading detail-heading">
-          <h1 class="page-title"><span>日维度数据</span><span class="detail-title-id">${script.name} · ${cycle.label}</span></h1>
-          <div class="heading-actions"><button class="btn" onclick="go('#/script/${script.id}')">${icon('back')}返回</button></div>
+              <th>主体名称</th><th>主体ID</th><th>结算单ID</th><th>结算周期</th><th>剧本编号</th><th>剧本名称</th>
+              <th>合作模式</th><th>合作商名称</th><th>合作商ID</th><th>签约主体</th><th>结算方式</th><th>结算币种</th>
+              <th>结算状态</th><th>保底规则</th><th>保底详情</th><th>是否扣减保底</th><th>分成策略</th>
+              <th class="num">热度期（结算周期内总和）</th><th class="num">本期应分成金额</th><th class="num">扣减保底</th><th class="num">实际分成金额</th>
+            </tr></thead>
+            <tbody>${preview.map(({ bill, item }) => `<tr>
+              <td>${bill.entity}</td><td>${bill.entityId}</td><td>${bill.code}</td><td>${bill.label}</td>
+              <td>${item.drama.id}</td><td>${item.drama.name}</td><td>${item.drama.cooperation}</td>
+              <td>${bill.partner}</td><td>${bill.partnerId}</td><td>${bill.signingEntity}</td><td>${bill.settleType}</td>
+              <td>${bill.currency}</td><td>${bill.status}</td><td>${item.drama.guaranteeType}</td>
+              <td>${billGuaranteeDetail(bill, item.drama)}</td><td>${item.drama.deduct ? '是' : '否'}</td>
+              <td>${item.drama.strategyName} · ${item.drama.channel} · ${percent(item.drama.ratio)}</td>
+              <td class="num">${formatHeat(item.heat)}</td><td class="num">${billFmt(bill, item.gross)}</td>
+              <td class="num">${item.deduction ? billFmt(bill, item.deduction) : '—'}</td><td class="num">${billFmt(bill, item.amount)}</td>
+            </tr>`).join('')}</tbody>
+          </table></div>
+          <div class="export-count">共 ${rows.length} 条，演示仅展示前 ${preview.length} 条</div>
         </div>
-        <div class="card daily-list-card">
-          <div class="table-wrap"><table class="daily-table" style="min-width:1100px"><thead><tr>
-            <th>日期</th><th class="num">媒体广告消耗</th><th class="num">实际广告消耗</th><th class="num">充值</th><th class="num">退款</th><th class="num">流水</th><th class="num">净利润<span class="inline-help"><button class="metric-help" type="button" aria-label="净利润说明" onclick="toggleInlineHelp(event,this)">?</button><span class="inline-tip">未扣减总成本</span></span></th><th>操作</th>
-          </tr></thead><tbody>
-          ${visibleDays.map(d=>`<tr><td>${d.date}</td><td class="num"><span class="money">${money(d.metrics.media)}</span></td><td class="num"><span class="money">${money(d.metrics.actual)}</span></td><td class="num"><span class="money">${money(d.metrics.recharge)}</span></td><td class="num"><span class="money">${money(d.metrics.refund)}</span></td><td class="num"><span class="money">${money(d.metrics.revenue)}</span></td><td class="num"><span class="money ${d.metrics.profit < 0 ? 'negative' : ''}">${money(d.metrics.profit)}</span></td><td><button class="btn btn-small" onclick="openDailyChannels('${script.id}','${d.date}')">查看</button></td></tr>`).join('')}
-          </tbody></table></div>
-          <div class="table-footer daily-footer"><div class="pagination"><button class="page-btn" ${dailyPage===1?'disabled':''} onclick="changeDailyPage(${dailyPage-1})">上一页</button>${Array.from({length:pageCount},(_,i)=>`<button class="page-btn ${dailyPage===i+1?'active':''}" onclick="changeDailyPage(${i+1})">${i+1}</button>`).join('')}<button class="page-btn" ${dailyPage===pageCount?'disabled':''} onclick="changeDailyPage(${dailyPage+1})">下一页</button></div></div>
-        </div>`;
+        <div class="modal-foot"><button class="btn" onclick="closeModal()">关闭</button><button class="btn btn-primary" onclick="showToast('演示环境，导出功能未接入')">导出</button></div>
+      </div></div>`;
+      document.body.style.overflow = 'hidden';
     }
-    function changeDailyPage(page) { dailyPage = page; render(); document.querySelector('.card:last-child')?.scrollIntoView({behavior:'smooth',block:'start'}); }
 
-    function getChannelScope(script, scope, key) {
-      if (scope === 'all') return { data: script.total, label: '全部结算周期', range: `${script.shareStart} 至 ${script.cycles[script.cycles.length-1].end}` };
-      if (scope === 'cycle') {
-        const cycle = script.cycles.find(c=>c.id===key);
-        return { data: { metrics: cycle.metrics, channels: cycle.channels }, label: '结算周期', range: cycle.label };
-      }
-      const day = script.days.find(d=>d.date===key);
-      return { data: { metrics: day.metrics, channels: day.channels }, label: '日维度', range: day.date };
-    }
-    function openChannels(scriptId, scope, key, selected = 'media') {
-      const script = getScript(scriptId);
-      const scopeData = getChannelScope(script,scope,key);
-      const { metrics, channels } = scopeData.data;
-      const defs = [ ['recharge','充值'],['refund','退款'],['media','媒体广告消耗'],['actual','实际广告消耗'],['revenue','流水金额'],['cost','计入成本'],['profit','净利润'] ];
-      document.getElementById('modal-root').innerHTML = `<div class="modal-mask" onclick="if(event.target===this)closeModal()"><div class="modal" role="dialog" aria-modal="true" aria-label="分渠道数据">
-        <div class="modal-head"><div><div class="modal-title">分渠道数据</div><div class="modal-subtitle">${script.name}（${script.id}）｜${scopeData.label}：${scopeData.range}</div></div><button class="modal-close" onclick="closeModal()">${icon('close',17)}</button></div>
-        <div class="modal-body"><div class="channel-summary"><div class="channel-summary-item">渠道数量<strong>${CHANNELS.length}</strong></div><div class="channel-summary-item">选中指标<strong>${defs.find(d=>d[0]===selected)[1]}</strong></div><div class="channel-summary-item">全渠道合计<strong>${money(metrics[selected])}</strong></div></div>
-        <div class="table-wrap"><table style="min-width:1080px"><thead><tr><th>渠道</th>${defs.map(([k,label])=>`<th class="num ${selected===k?'col-highlight':''}">${label}（USD）</th>`).join('')}</tr></thead><tbody>
-        ${channels.map((c,i)=>`<tr><td><div class="channel-name"><span class="channel-logo">${CHANNELS[i].short}</span>${CHANNELS[i].name}</div></td>${defs.map(([k])=>`<td class="num ${selected===k?'col-highlight':''}"><span class="money ${k==='profit'?(c[k]<0?'negative':'positive'):''}">${money(c[k])}</span></td>`).join('')}</tr>`).join('')}
-        </tbody><tfoot><tr><td>全渠道合计</td>${defs.map(([k])=>`<td class="num ${selected===k?'col-highlight':''}">${money(metrics[k])}</td>`).join('')}</tr></tfoot></table></div>
-        </div><div class="modal-foot"><span>实际消耗 = 媒体消耗 × 0.9；流水 =（充值 − 退款）× 0.7；成本按演示规则分摊</span><button class="btn" onclick="closeModal()">关闭</button></div>
+    function openExportDaily() {
+      document.getElementById('export-menu')?.classList.remove('open');
+      const rows = [];
+      currentBills.forEach(bill => {
+        bill.items.forEach(item => {
+          item.days.forEach(day => rows.push({ bill, item, day }));
+        });
+      });
+      const preview = rows.slice(0, 50);
+      document.getElementById('modal-root').innerHTML = `<div class="modal-mask" onclick="if(event.target===this)closeModal()"><div class="modal" style="width:min(1080px,94vw)" role="dialog" aria-modal="true" aria-label="短剧明细导出">
+        <div class="modal-head"><div class="modal-title">短剧明细导出</div><button class="modal-close" onclick="closeModal()">×</button></div>
+        <div class="modal-body">
+          <div class="export-hint">导出列表中筛选的所有结算单关联的短剧在结算周期内的日收益明细数据。导出表单样式为：</div>
+          <div class="export-scroll"><table>
+            <thead><tr><th>剧本编号</th><th>剧本名称</th><th>主体名称</th><th>主体ID</th><th>日期</th><th class="num">当日热度值</th></tr></thead>
+            <tbody>${preview.map(({ bill, item, day }) => `<tr>
+              <td>${item.drama.id}</td><td>${item.drama.name}</td><td>${bill.entity}</td><td>${bill.entityId}</td>
+              <td>${day.date}</td><td class="num">${formatHeat(day.heat)}</td>
+            </tr>`).join('')}</tbody>
+          </table></div>
+          <div class="export-count">共 ${rows.length} 条，演示仅展示前 ${preview.length} 条</div>
+        </div>
+        <div class="modal-foot"><button class="btn" onclick="closeModal()">关闭</button><button class="btn btn-primary" onclick="showToast('演示环境，导出功能未接入')">导出</button></div>
       </div></div>`;
       document.body.style.overflow = 'hidden';
     }
-    function groupChannelMetrics(channels) {
-      return channels.map(channel => ({
-        name: channel.name,
-        recharge: channel.recharge,
-        refund: channel.refund,
-        media: channel.media,
-        actual: channel.actual,
-        revenue: channel.revenue,
-        profit: channel.profit
-      }));
-    }
-    function getBaseChannelGroups(script) {
-      return groupChannelMetrics(script.total.channels);
-    }
-    function openMetricChannelModal(metric, channels) {
-      const config = {
-        media: { title: '媒体广告消耗', columns: [['media', '媒体广告消耗（USD）']] },
-        actual: { title: '实际广告消耗', columns: [['actual', '实际广告消耗（USD）']] },
-        recharge: { title: '充值', columns: [['recharge', '充值（USD）']] },
-        refund: { title: '退款', columns: [['refund', '退款（USD）']] },
-        revenue: { title: '流水', columns: [['recharge', '充值（USD）'], ['refund', '退款（USD）']] },
-        profit: { title: '净利润', columns: [['recharge', '充值（USD）'], ['refund', '退款（USD）'], ['media', '消耗（USD）']] }
-      }[metric];
-      if (!config) return;
-      document.getElementById('modal-root').innerHTML = `<div class="modal-mask" onclick="if(event.target===this)closeModal()"><div class="modal modal-small" role="dialog" aria-modal="true" aria-label="${config.title}分渠道数据">
-        <div class="modal-head"><div class="modal-title">${config.title}</div><button class="modal-close" onclick="closeModal()">${icon('close',17)}</button></div>
-        <div class="modal-body"><table class="base-channel-table"><thead><tr><th>渠道</th>${config.columns.map(([,label]) => `<th>${label}</th>`).join('')}</tr></thead><tbody>
-          ${channels.map(channel => `<tr><td>${channel.name}</td>${config.columns.map(([key]) => `<td>${money(channel[key])}</td>`).join('')}</tr>`).join('')}
-        </tbody></table></div>
-        <div class="modal-foot"><button class="btn" onclick="closeModal()">关闭</button></div>
-      </div></div>`;
-      document.body.style.overflow = 'hidden';
-    }
-    function openBaseMetric(scriptId, metric) {
-      const script = getScript(scriptId);
-      if (!script) return;
-      openMetricChannelModal(metric, getBaseChannelGroups(script));
-    }
-    function openCycleMetric(scriptId, cycleId, metric) {
-      const script = getScript(scriptId);
-      const cycle = script?.cycles.find(item => item.id === cycleId);
-      if (!cycle) return;
-      openMetricChannelModal(metric, groupChannelMetrics(cycle.channels));
-    }
-    function openDailyChannels(scriptId, date) {
-      const script = getScript(scriptId);
-      const day = script?.days.find(item => item.date === date);
-      if (!day) return;
-      const columns = [
-        ['media', '媒体广告消耗（USD）'], ['actual', '实际广告消耗（USD）'],
-        ['recharge', '充值（USD）'], ['refund', '退款（USD）'],
-        ['revenue', '流水（USD）'], ['profit', '净利润（USD）']
-      ];
-      document.getElementById('modal-root').innerHTML = `<div class="modal-mask" onclick="if(event.target===this)closeModal()"><div class="modal modal-medium daily-channel-modal" role="dialog" aria-modal="true" aria-label="分渠道数据">
-        <div class="modal-head"><div class="modal-title">分渠道数据</div><button class="modal-close" onclick="closeModal()">${icon('close',17)}</button></div>
-        <div class="modal-body"><table class="base-channel-table daily-channel-table"><thead><tr><th>渠道</th>${columns.map(([, label]) => `<th>${label}</th>`).join('')}</tr></thead><tbody>
-          ${day.channels.map(channel => `<tr><td>${channel.name}</td>${columns.map(([key]) => `<td>${money(channel[key])}</td>`).join('')}</tr>`).join('')}
-        </tbody></table></div>
-        <div class="modal-foot"><button class="btn" onclick="closeModal()">关闭</button></div>
-      </div></div>`;
-      document.body.style.overflow = 'hidden';
-    }
-    function openTranslation(scriptId) {
-      const script = getScript(scriptId);
-      if (!script) return;
-      const total = script.translations.reduce((sum, item) => sum + item.cost, 0);
-      document.getElementById('modal-root').innerHTML = `<div class="modal-mask" onclick="if(event.target===this)closeModal()"><div class="modal translation-modal" role="dialog" aria-modal="true" aria-label="翻译成本详情">
-        <div class="modal-head"><div class="modal-title">翻译成本详情</div><button class="modal-close" onclick="closeModal()">${icon('close',17)}</button></div>
-        <div class="modal-body"><table class="translation-table"><thead><tr><th>短剧ID</th><th>短剧名称</th><th>短剧语种</th><th>时长</th><th>翻译单价</th><th>翻译成本</th></tr></thead><tbody>
-          ${script.translations.map(item => `<tr><td>${item.id}</td><td>${item.name}</td><td>${item.language}</td><td>${item.duration} 分钟</td><td>$${item.unitPrice.toFixed(2)}/分钟</td><td>${money(item.cost)}</td></tr>`).join('')}
-        </tbody><tfoot><tr><td colspan="5">总翻译成本</td><td>${money(total)}</td></tr></tfoot></table></div>
-        <div class="modal-foot"><button class="btn" onclick="closeModal()">关闭</button></div>
-      </div></div>`;
-      document.body.style.overflow = 'hidden';
-    }
+
     function openSharedGuarantee(scriptId) {
       const script = getScript(scriptId);
-      if (!script || !script.sharedGroup) return;
+      if (!script) return;
       const peers = SCRIPTS.filter(item => item.sharedGroup === script.sharedGroup && item.id !== script.id);
       document.getElementById('modal-root').innerHTML = `<div class="modal-mask" onclick="if(event.target===this)closeModal()"><div class="modal modal-small" role="dialog" aria-modal="true" aria-label="共用保底详情">
-        <div class="modal-head"><div><div class="modal-title">共用保底详情</div></div><button class="modal-close" onclick="closeModal()">${icon('close',17)}</button></div>
+        <div class="modal-head"><div class="modal-title">共用保底详情</div><button class="modal-close" onclick="closeModal()">×</button></div>
         <div class="modal-body">
-          <div class="guarantee-summary"><div class="guarantee-summary-label">共用保底金额</div><div class="guarantee-summary-value">${money(script.guarantee)}</div></div>
+          <div class="guarantee-summary"><div class="guarantee-summary-label">共用保底金额</div><div class="guarantee-summary-value">${formatAmount(script, script.guarantee)}</div></div>
           <div class="modal-section-title">共用该保底的其他剧本</div>
           <table class="mini-table"><thead><tr><th>剧本编号</th><th>剧本名称</th></tr></thead><tbody>
             ${peers.map(item => `<tr><td>${item.id}</td><td>${item.name}</td></tr>`).join('') || '<tr><td colspan="2" class="muted">暂无其他共用剧本</td></tr>'}
@@ -1603,17 +1259,31 @@
       </div></div>`;
       document.body.style.overflow = 'hidden';
     }
-    function openTier(scriptId, ruleIndex) {
+    function openSharedUsage(scriptId, cycleId) {
       const script = getScript(scriptId);
-      const rule = script?.rules?.[ruleIndex];
-      const tier = rule?.tierKey ? TIERS[rule.tierKey] : null;
-      if (!tier) return;
-      const isFixedAmount = ['bonus', 'incentive'].includes(rule.mode);
-      document.getElementById('modal-root').innerHTML = `<div class="modal-mask" onclick="if(event.target===this)closeModal()"><div class="modal modal-medium" role="dialog" aria-modal="true" aria-label="分成档位详情">
-        <div class="modal-head"><div><div class="modal-title">分成档位详情</div></div><button class="modal-close" onclick="closeModal()">${icon('close',17)}</button></div>
+      if (!script) return;
+      const currentCycle = script.cycles.find(item => item.id === cycleId);
+      const currentCode = currentCycle ? billCode(script.settleType, currentCycle.start, script.entity) : '';
+      const group = SCRIPTS.filter(item => item.sharedGroup === script.sharedGroup);
+      const usage = [];
+      group.forEach(item => {
+        item.cycles.forEach(cycle => {
+          if (cycle.guaranteeDeduction > 0) usage.push({ script: item, cycle });
+        });
+      });
+      usage.sort((a, b) => a.cycle.statementTime - b.cycle.statementTime);
+      const currency = group[0] ? group[0].currency : script.currency;
+      const fmt = cents => currency === '人民币' ? cny(cents) : money(cents);
+      document.getElementById('modal-root').innerHTML = `<div class="modal-mask" onclick="if(event.target===this)closeModal()"><div class="modal modal-medium" role="dialog" aria-modal="true" aria-label="共用保底使用明细">
+        <div class="modal-head"><div class="modal-title">共用保底使用明细</div><button class="modal-close" onclick="closeModal()">×</button></div>
         <div class="modal-body">
-          <table class="tier-table"><thead><tr><th>档位</th><th>累计实际广告消耗区间</th><th>${isFixedAmount ? '分成金额' : '分成比例'}</th></tr></thead><tbody>
-            ${tier.rows.map(row => `<tr><td>${row.name}</td><td>${row.range}</td><td><strong>${row.value}</strong></td></tr>`).join('')}
+          <div class="guarantee-summary"><div class="guarantee-summary-label">共用保底金额</div><div class="guarantee-summary-value">${fmt(script.guarantee)}</div></div>
+          <div class="modal-section-title">保底使用明细</div>
+          <table class="mini-table"><thead><tr><th>结算周期</th><th>剧本编号</th><th>剧本名称</th><th style="text-align:right">占用保底</th></tr></thead><tbody>
+            ${usage.map(item => {
+              const isCurrent = item.script.id === script.id && item.cycle.id === cycleId;
+              return `<tr class="${isCurrent ? 'usage-current' : ''}"><td>${item.cycle.label}</td><td>${item.script.id}</td><td>${item.script.name}</td><td style="text-align:right">${fmt(item.cycle.guaranteeDeduction)}</td></tr>`;
+            }).join('') || '<tr><td colspan="4" class="muted">暂无占用记录</td></tr>'}
           </tbody></table>
         </div>
         <div class="modal-foot"><button class="btn" onclick="closeModal()">关闭</button></div>
@@ -1621,50 +1291,212 @@
       document.body.style.overflow = 'hidden';
     }
     function closeModal() { document.getElementById('modal-root').innerHTML = ''; document.body.style.overflow = ''; }
+
+    function plainFormulaText(script) {
+      const rule = script.rules[0];
+      const ratio = percent(rule.ratio);
+      const guaranteeText = script.guaranteeType === '无保底'
+        ? '这部剧没有保底，算出来多少就结算多少。'
+        : `合同有 ${formatAmount(script, script.guarantee)} 的${script.guaranteeType === '共用保底' ? '共用' : '独立'}保底，先从这笔钱里扣，扣完剩下的才是本期实际分成金额；额度扣完就不再扣。`;
+      const fxText = isCNY(script)
+        ? '结算币种是人民币，所以本期应分成会先按当期汇率换成人民币，再用人民币保底去扣，最终实际分成金额就是人民币，不再二次换算。'
+        : '';
+      return `这部剧按【${rule.name}】结算：本期热度值先按平台统一口径折算成结算金额，再乘 ${ratio} 得到本期应分成。${guaranteeText}如果本期应分成不够扣保底，本期按 0 结算，没扣完的额度留到下一期继续扣。${fxText}`;
+    }
+
+    let cycleTab = 'bills';
+    let cycleMonth = '';
+    let revenueRange = { start: '', end: '' };
+    let revenuePage = 1;
+    let currentScriptId = '';
+
+    function switchCycleTab(tab) {
+      cycleTab = tab;
+      revenuePage = 1;
+      renderScriptDetail(getScript(currentScriptId));
+      document.querySelector('.cycle-card')?.scrollIntoView({ block: 'start' });
+    }
+    function applyRevenueRange() {
+      revenueRange = {
+        start: document.getElementById('revenue-start').value,
+        end: document.getElementById('revenue-end').value
+      };
+      revenuePage = 1;
+      renderScriptDetail(getScript(currentScriptId));
+      document.querySelector('.cycle-card')?.scrollIntoView({ block: 'start' });
+    }
+    function resetRevenueRange() {
+      revenueRange = { start: '', end: '' };
+      revenuePage = 1;
+      renderScriptDetail(getScript(currentScriptId));
+    }
+    function changeRevenuePage(page) {
+      revenuePage = page;
+      renderScriptDetail(getScript(currentScriptId));
+      document.querySelector('.cycle-card')?.scrollIntoView({ block: 'start' });
+    }
+
+    function applyCycleMonth() {
+      cycleMonth = document.getElementById('cycle-month').value;
+      renderScriptDetail(getScript(currentScriptId));
+      document.querySelector('.cycle-card')?.scrollIntoView({ block: 'start' });
+    }
+    function resetCycleMonth() {
+      cycleMonth = '';
+      renderScriptDetail(getScript(currentScriptId));
+      document.querySelector('.cycle-card')?.scrollIntoView({ block: 'start' });
+    }
+
+    function billTabTable(script) {
+      const cycles = script.cycles.filter(c => !cycleMonth || (c.start.slice(0, 7) <= cycleMonth && c.end.slice(0, 7) >= cycleMonth));
+      const toolbar = `<div class="revenue-toolbar">
+        <div class="field"><label>结算周期</label><input id="cycle-month" class="input" type="month" style="width:170px" value="${cycleMonth}"></div>
+        <div class="filter-actions"><button class="btn btn-primary" onclick="applyCycleMonth()">查询</button><button class="btn" onclick="resetCycleMonth()">重置</button></div>
+      </div>`;
+      return `${toolbar}<div class="table-wrap"><table class="cycle-table" style="min-width:1068px">
+        <colgroup><col style="width:186px"><col style="width:132px"><col style="width:148px"><col style="width:190px"><col style="width:172px"><col style="width:240px"></colgroup>
+        <thead><tr>
+          <th class="cycle-period-col">结算周期</th><th class="status-cell">状态</th><th class="num">热力值<span class="th-note">结算周期内总和</span></th><th class="num">本期应分成金额<span class="th-note">按结算币种</span></th><th class="num">扣减保底<span class="th-note">按结算币种</span></th><th class="num">本期实际分成金额<span class="th-note">按结算币种</span></th>
+        </tr></thead>
+        <tbody>${cycles.map(c => `<tr>
+          <td class="cycle-period-col"><span class="cycle-period">${c.label}</span></td>
+          <td class="status-cell">${statusTag(c.status)}<div class="bill-code">${billCode(script.settleType, c.start, script.entity)}</div></td>
+          <td class="num"><span class="heat-value">${formatHeat(c.heat)}</span></td>
+          <td class="num">${cycleGrossCell(script, c)}</td>
+          <td class="num">${cycleDeductionCell(script, c)}</td>
+          <td class="num">${cyclePayableCell(script, c)}</td>
+        </tr>`).join('') || '<tr><td colspan="6"><div class="empty">该月份无结算单</div></td></tr>'}</tbody>
+      </table></div>`;
+    }
+
+    function revenueTabTable(script) {
+      const days = script.days.filter(day => (!revenueRange.start || day.date >= revenueRange.start) && (!revenueRange.end || day.date <= revenueRange.end));
+      const pageSize = 15;
+      const pageCount = Math.max(1, Math.ceil(days.length / pageSize));
+      revenuePage = Math.min(Math.max(1, revenuePage), pageCount);
+      const visible = days.slice((revenuePage - 1) * pageSize, revenuePage * pageSize);
+      return `<div class="revenue-toolbar">
+        <div class="field"><label>开始日期</label><input id="revenue-start" class="input" type="date" style="width:168px" value="${revenueRange.start}"></div>
+        <div class="field"><label>结束日期</label><input id="revenue-end" class="input" type="date" style="width:168px" value="${revenueRange.end}"></div>
+        <div class="filter-actions"><button class="btn btn-primary" onclick="applyRevenueRange()">查询</button><button class="btn" onclick="resetRevenueRange()">重置</button></div>
+      </div>
+      <div class="table-wrap"><table class="daily-table">
+        <thead><tr><th>日期</th><th class="num">每日热力值</th></tr></thead>
+        <tbody>${visible.map(day => `<tr><td>${day.date}</td><td class="num"><span class="heat-value">${formatHeat(day.heat)}</span></td></tr>`).join('') || '<tr><td colspan="2"><div class="empty">该时间范围内暂无数据</div></td></tr>'}</tbody>
+      </table></div>
+      <div class="table-footer"><span>共 ${days.length} 条</span><div class="pagination">
+        <button class="page-btn" ${revenuePage === 1 ? 'disabled' : ''} onclick="changeRevenuePage(${revenuePage - 1})">上一页</button>
+        <span class="page-info">第 ${revenuePage} / ${pageCount} 页</span>
+        <button class="page-btn" ${revenuePage === pageCount ? 'disabled' : ''} onclick="changeRevenuePage(${revenuePage + 1})">下一页</button>
+      </div></div>`;
+    }
+
+    function renderScriptDetail(script) {
+      currentScriptId = script.id;
+      document.title = `${script.name} - 结算平台`;
+      const tabBody = cycleTab === 'bills' ? billTabTable(script) : revenueTabTable(script);
+      document.getElementById('main').innerHTML = `
+        <div class="page-heading detail-heading">
+          <h1 class="page-title"><span>${script.name}</span><span class="detail-title-id">${script.id}</span></h1>
+          <div class="heading-actions"><button class="btn" onclick="go('#/scripts')">返回列表</button></div>
+        </div>
+        <div class="card overview-card">
+          <div class="detail-amount-row amount-row-3">
+            <div class="detail-amount-item"><div class="detail-amount-label">总分成金额</div><div class="detail-amount-value">${formatAmount(script, script.totalShare)}<span class="amount-unit">${isCNY(script) ? '按各期汇率折算' : 'USD'}</span></div></div>
+            <div class="detail-amount-item"><div class="detail-amount-label">已结算金额</div><div class="detail-amount-value">${formatAmount(script, script.paid)}<span class="amount-unit">${isCNY(script) ? '按各期汇率折算' : 'USD'}</span></div></div>
+            <div class="detail-amount-item detail-amount-heat"><div class="detail-amount-label">热力值</div><div class="detail-amount-value">${formatHeat(script.totalHeat)}<span class="amount-unit">全周期累计</span></div></div>
+          </div>
+        </div>
+        <div class="card base-info-card">
+          <div class="info-grid detail-info-grid">
+            <div><div class="info-label">合作商</div><div class="info-value">${script.partner}</div></div>
+            <div><div class="info-label">合作模式</div><div class="info-value">${script.cooperation}</div></div>
+            <div><div class="info-label">主体名称</div><div class="info-value">${script.entity}</div></div>
+            <div><div class="info-label">签约主体</div><div class="info-value">${script.signingEntity}</div></div>
+            <div><div class="info-label">结算币种</div><div class="info-value">${script.currency}</div></div>
+            <div><div class="info-label">保底规则</div><div class="info-value">${script.guaranteeType}${script.guarantee ? ` · ${formatAmount(script, script.guarantee)}` : ''}${script.guaranteeType === '共用保底' ? `<button class="link-btn" style="margin-left:8px" onclick="openSharedGuarantee('${script.id}')">查看</button>` : ''}</div></div>
+            <div><div class="info-label">是否扣减保底</div><div class="info-value">${script.deduct ? '是' : '否'}</div></div>
+            <div><div class="info-label">结算方式</div><div class="info-value">${script.settleType}</div></div>
+          </div>
+        </div>
+        <div class="formula-bar plain-formula"><div><div class="plain-formula-title">分成计算方式</div><p>${plainFormulaText(script)}</p></div></div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">分成策略</div></div>
+          <div class="info-grid detail-info-grid strategy-grid">
+            <div><div class="info-label">分成策略名称</div><div class="info-value">${script.rules[0].name}</div></div>
+            <div><div class="info-label">分成方式</div><div class="info-value">${MODE_NAME}</div></div>
+            <div><div class="info-label">分成渠道</div><div class="info-value">${script.rules[0].channel}</div></div>
+            <div><div class="info-label">分成比例</div><div class="info-value" style="color:var(--primary);font-weight:600">${percent(script.rules[0].ratio)}</div></div>
+          </div>
+        </div>
+        <div class="card cycle-card">
+          <div class="card-head">
+            <div class="tabs">
+              <button class="tab-item ${cycleTab === 'bills' ? 'active' : ''}" onclick="switchCycleTab('bills')">结算单</button>
+              <button class="tab-item ${cycleTab === 'revenue' ? 'active' : ''}" onclick="switchCycleTab('revenue')">收益明细</button>
+            </div>
+          </div>
+          ${tabBody}
+        </div>`;
+    }
+
+    function renderDaily(script, cycle) {
+      const pageSize = 10;
+      const pageCount = Math.max(1, Math.ceil(cycle.days.length / pageSize));
+      dailyPage = Math.max(1, Math.min(dailyPage, pageCount));
+      const visible = cycle.days.slice((dailyPage - 1) * pageSize, dailyPage * pageSize);
+      document.title = '日维度数据 - 结算平台';
+      document.getElementById('main').innerHTML = `
+        <div class="page-heading detail-heading">
+          <h1 class="page-title"><span>日维度数据</span><span class="detail-title-id">${script.name} · ${cycle.label}</span></h1>
+          <div class="heading-actions"><button class="btn" onclick="go('#/script/${script.id}')">返回</button></div>
+        </div>
+        <div class="card">
+          <div class="table-wrap"><table class="daily-table" style="min-width:420px">
+            <thead><tr><th>日期</th><th class="num">每日热力值</th></tr></thead>
+            <tbody>${visible.map(day => `<tr><td>${day.date}</td><td class="num"><span class="heat-value">${formatHeat(day.heat)}</span></td></tr>`).join('')}</tbody>
+          </table></div>
+          <div class="table-footer"><span>共 ${cycle.days.length} 条，第 ${dailyPage} / ${pageCount} 页</span><div class="pagination">
+            <button class="page-btn" ${dailyPage === 1 ? 'disabled' : ''} onclick="changeDailyPage(${dailyPage - 1})">上一页</button>
+            ${Array.from({ length: pageCount }, (_, i) => `<button class="page-btn ${dailyPage === i + 1 ? 'active' : ''}" onclick="changeDailyPage(${i + 1})">${i + 1}</button>`).join('')}
+            <button class="page-btn" ${dailyPage === pageCount ? 'disabled' : ''} onclick="changeDailyPage(${dailyPage + 1})">下一页</button>
+          </div></div>
+        </div>`;
+    }
+    function changeDailyPage(page) { dailyPage = page; render(); }
+
+    function parseHash() {
+      const hash = location.hash || '#/scripts';
+      const parts = hash.replace(/^#\//, '').split('/');
+      return { name: parts[0], id: parts[1] ? decodeURIComponent(parts[1]) : '', cycleId: parts[2] ? decodeURIComponent(parts[2]) : '' };
+    }
+    function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
+    function render() {
+      const route = parseHash();
+      syncNav(route.name);
+      if (route.name === 'bills') { renderBillList(); return; }
+      if (route.name === 'bill') {
+        buildBills();
+        const bill = BILLS.find(item => item.id === route.id);
+        if (bill) { renderBillDetail(bill); return; }
+      }
+      if (route.name === 'script') {
+        const script = getScript(route.id);
+        if (script) { renderScriptDetail(script); return; }
+      }
+      if (route.name === 'cycle') {
+        const script = getScript(route.id);
+        const cycle = script && script.cycles.find(item => item.id === route.cycleId);
+        if (script && cycle) { renderDaily(script, cycle); return; }
+      }
+      renderScriptList();
+    }
+    window.addEventListener('hashchange', render);
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
     document.addEventListener('click', e => {
-      if (!e.target.closest('.multi-select')) document.getElementById('cycle-batch-select')?.classList.remove('open');
-      if (!e.target.closest('.metric-help')) {
-        document.querySelectorAll('.base-metric.tip-open').forEach(card => card.classList.remove('tip-open'));
-        document.querySelectorAll('.inline-help.tip-open').forEach(item => item.classList.remove('tip-open'));
-      }
+      if (!e.target.closest('.multi-select')) document.getElementById('batch-select')?.classList.remove('open');
+      if (!e.target.closest('.export-wrap')) document.getElementById('export-menu')?.classList.remove('open');
     });
-
-    function exportCurrent() {
-      const route = parseRoute();
-      let rows = [], filename = '剧本结算.csv';
-      if (route.page === 'scripts') {
-        rows = [['剧本编码','剧本名称','合作商','合同编号','分成方式','分成规则','媒体广告消耗(USD)','实际广告消耗(USD)','流水(USD)','净利润(USD)','累计分成(USD)','待结算(USD)'],...SCRIPTS.map(s=>[s.id,s.name,s.partner,s.contract,MODE[s.mode].name,ruleText(s),...['media','actual','revenue','profit'].map(k=>(s.total.metrics[k]/100).toFixed(2)),(s.totalShare/100).toFixed(2),(s.pending/100).toFixed(2)])];
-      } else if (route.page === 'script') {
-        const s = getScript(route.id); filename = `${s.name}-周期分成明细.csv`;
-        rows = [['剧本编码','结算周期','状态','充值(USD)','退款(USD)','媒体广告消耗(USD)','实际广告消耗(USD)','流水(USD)','净利润(USD)','累计计算基数(USD)','累计应分成(USD)','历史已分成(USD)','本期应付(USD)'],...s.cycles.map(c=>[s.id,c.label,c.status,...['recharge','refund','media','actual','revenue','profit'].map(k=>(c.metrics[k]/100).toFixed(2)),(c.base/100).toFixed(2),(c.accrued/100).toFixed(2),(c.history/100).toFixed(2),(c.payable/100).toFixed(2)])];
-      } else {
-        const s = getScript(route.id), c = s.cycles.find(x=>x.id===route.cycleId); filename = `${s.name}-${c.id}-日明细.csv`;
-        rows = [['剧本编码','日期','充值(USD)','退款(USD)','媒体广告消耗(USD)','实际广告消耗(USD)','流水(USD)','计入成本(USD)','净利润(USD)'],...c.days.map(d=>[s.id,d.date,...['recharge','refund','media','actual','revenue','cost','profit'].map(k=>(d.metrics[k]/100).toFixed(2))])];
-      }
-      const csv = '\ufeff' + rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\r\n');
-      const url = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-      const a = document.createElement('a'); a.href=url; a.download=filename; a.click(); URL.revokeObjectURL(url); showToast('已导出当前维度明细');
-    }
-    function parseRoute() {
-      const parts = location.hash.replace(/^#\//,'').split('/');
-      if (parts[0] === 'script' && getScript(parts[1])) return { page:'script',id:parts[1] };
-      if (parts[0] === 'cycle' && getScript(parts[1])) {
-        const s = getScript(parts[1]);
-        if (s.cycles.some(c=>c.id===parts[2])) return { page:'cycle',id:parts[1],cycleId:parts[2] };
-      }
-      return { page:'scripts' };
-    }
-    function render() {
-      closeModal();
-      const route = parseRoute();
-      if (route.page === 'script') renderScriptDetail(getScript(route.id));
-      else if (route.page === 'cycle') renderCycleDetail(getScript(route.id),getScript(route.id).cycles.find(c=>c.id===route.cycleId));
-      else renderScriptList();
-      window.scrollTo(0,0);
-    }
-    window.addEventListener('hashchange',render);
-    if (!location.hash) history.replaceState(null,'','#/scripts');
     render();
   </script>
 </body>
