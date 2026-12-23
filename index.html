@@ -654,6 +654,7 @@
     .meta-table td { vertical-align: top; }
     .meta-table .cell-wrap { white-space: normal; text-align: left; line-height: 1.45; }
     .meta-table .bill-id { font-size: 12px; font-variant-numeric: tabular-nums; }
+    .meta-table .bill-status-cell { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
     .meta-table .strategy-name { white-space: normal; line-height: 1.45; }
     .meta-table .strategy-meta { white-space: normal; line-height: 1.5; }
     .meta-table .script-cell-simple .script-name { white-space: normal; }
@@ -813,68 +814,69 @@
     const CHANNELS = ['app', 'h5', 'tt小程序'];
     const MODE_NAME = '保底 + 热度值分成';
     const INVOICE_CONTENT = '版权使用费';
-    const EXT_PARTNER = '星澜文化';
-    const META_STATUSES = ['待核算', '已核算', '问题数据', '待结算'];
-    const META_TABS = ['待核算', '已核算', '问题数据', '待结算', '已结算'];
-    const BILL_STATUSES = ['待结算', '已结算'];
+    const EXT_PARTNER = '合作商A';
+    const META_STATUSES = ['待核算', '问题数据', '已生成结算单'];
+    const META_TABS = ['待核算', '问题数据', '已生成结算单'];
+    const BILL_STATUSES = ['待核算', '已核算待结算', '已结算'];
+    const SCRIPT_STATUSES = ['待核算', '问题数据', '已核算待结算', '已结算'];
     let toastTimer;
 
     const CONTRACTS = {
-      C1: { contractName: '杭州星澜短剧授权入驻合同', contractCode: 'HW-20261127-1140XL', cooperation: '剧本', guaranteeType: '共用保底', guarantee: 4500000, deduct: true, sharedGroup: 'BG-2026-001', strategyName: '60%算力补贴+5000元/部（热力值分账6%，非投放社媒利润30%）', channel: 'APP、TT小程序、H5', ratio: 0.06 },
-      C2: { contractName: '杭州星澜漫剧承制合作合同', contractCode: 'HW-20261008-0522XL', cooperation: '承制剧', guaranteeType: '无保底', guarantee: 0, deduct: false, sharedGroup: '', strategyName: '0补贴（热力值分账17%，非投放社媒利润50%）', channel: 'APP、TT小程序、H5', ratio: 0.17 },
-      C3: { contractName: '麦田内容短剧授权入驻合同', contractCode: 'HW-20261105-0387MT', cooperation: '成品剧', guaranteeType: '共用保底', guarantee: 8000000, deduct: true, sharedGroup: 'BG-2026-002', strategyName: '20%算力补贴+120元/分钟，据实结算（热力值分账6%，非投放社媒利润30%）', channel: 'APP、TT小程序、H5', ratio: 0.06 },
-      C4: { contractName: '蓝鲸影业短剧授权入驻合同', contractCode: 'HW-20260918-0761LJ', cooperation: '剧本', guaranteeType: '共用保底', guarantee: 3000000, deduct: true, sharedGroup: 'BG-2026-003', strategyName: '0补贴（热力值分账17%，非投放社媒利润50%）', channel: 'APP、TT小程序、H5', ratio: 0.17 },
-      C5: { contractName: '奇迹剧场短剧承制合同', contractCode: 'HW-20260722-0913MQ', cooperation: '承制剧', guaranteeType: '独立保底', guarantee: 10000000, deduct: true, sharedGroup: '', strategyName: '60%算力补贴+1500元/部（热力值分账12%，非投放社媒利润30%）', channel: 'APP、TT小程序、H5', ratio: 0.12 },
-      C6: { contractName: '奇迹剧场剧集授权合同', contractCode: 'HW-20260615-0274MQ', cooperation: '成品剧', guaranteeType: '无保底', guarantee: 0, deduct: false, sharedGroup: '', strategyName: '120元/分钟，据实结算（热力值分账6%，非投放社媒利润30%）', channel: 'APP、TT小程序、H5', ratio: 0.06 },
-      C7: { contractName: '北极星影业短剧授权入驻合同', contractCode: 'HW-20260830-0415BX', cooperation: '成品剧', guaranteeType: '共用保底', guarantee: 600000, deduct: true, sharedGroup: 'BG-2026-004', strategyName: '120元/分钟，据实结算（热力值分账6%，非投放社媒利润30%）', channel: 'APP、TT小程序、H5', ratio: 0.06 }
+      C1: { contractName: '主体A短剧授权入驻合同', contractCode: 'HW-20261127-1140XL', cooperation: '剧本', guaranteeType: '共用保底', guarantee: 4500000, deduct: true, sharedGroup: 'BG-2026-001', strategyName: '60%算力补贴+5000元/部（热力值分账6%，非投放社媒利润30%）', channel: 'APP、TT小程序、H5', ratio: 0.06 },
+      C2: { contractName: '主体A漫剧承制合作合同', contractCode: 'HW-20261008-0522XL', cooperation: '承制剧', guaranteeType: '无保底', guarantee: 0, deduct: false, sharedGroup: '', strategyName: '0补贴（热力值分账17%，非投放社媒利润50%）', channel: 'APP、TT小程序、H5', ratio: 0.17 },
+      C3: { contractName: '主体B短剧授权入驻合同', contractCode: 'HW-20261105-0387MT', cooperation: '成品剧', guaranteeType: '共用保底', guarantee: 8000000, deduct: true, sharedGroup: 'BG-2026-002', strategyName: '20%算力补贴+120元/分钟，据实结算（热力值分账6%，非投放社媒利润30%）', channel: 'APP、TT小程序、H5', ratio: 0.06 },
+      C4: { contractName: '主体C短剧授权入驻合同', contractCode: 'HW-20260918-0761LJ', cooperation: '剧本', guaranteeType: '共用保底', guarantee: 3000000, deduct: true, sharedGroup: 'BG-2026-003', strategyName: '0补贴（热力值分账17%，非投放社媒利润50%）', channel: 'APP、TT小程序、H5', ratio: 0.17 },
+      C5: { contractName: '主体D短剧承制合同', contractCode: 'HW-20260722-0913MQ', cooperation: '承制剧', guaranteeType: '独立保底', guarantee: 10000000, deduct: true, sharedGroup: '', strategyName: '60%算力补贴+1500元/部（热力值分账12%，非投放社媒利润30%）', channel: 'APP、TT小程序、H5', ratio: 0.12 },
+      C6: { contractName: '主体D剧集授权合同', contractCode: 'HW-20260615-0274MQ', cooperation: '成品剧', guaranteeType: '无保底', guarantee: 0, deduct: false, sharedGroup: '', strategyName: '120元/分钟，据实结算（热力值分账6%，非投放社媒利润30%）', channel: 'APP、TT小程序、H5', ratio: 0.06 },
+      C7: { contractName: '主体E短剧授权入驻合同', contractCode: 'HW-20260830-0415BX', cooperation: '成品剧', guaranteeType: '共用保底', guarantee: 600000, deduct: true, sharedGroup: 'BG-2026-004', strategyName: '120元/分钟，据实结算（热力值分账6%，非投放社媒利润30%）', channel: 'APP、TT小程序、H5', ratio: 0.06 }
     };
 
     const BILL_ENTITIES = [
       {
-        entity: '杭州星澜文化传媒有限公司', entityId: '256716904247328781', partner: '星澜文化', partnerId: '256716904247328768', signingEntity: 'NETSTORY PTE. LTD.', currency: '人民币', settleType: '按月',
+        entity: '主体A', entityId: '256716904247328781', partner: '合作商A', partnerId: '256716904247328768', signingEntity: 'NETSTORY PTE. LTD.', currency: '人民币', settleType: '按月',
         dramas: [
-          { name: '暮光重逢', id: 'B4821', shareStart: '2026-05-01', shareEnd: '2026-12-31', contractId: 'C1', base: 2200000, demoId: 'B4821' },
-          { name: '王牌千金', id: 'B2367', shareStart: '2026-08-16', shareEnd: '2026-12-31', contractId: 'C1', base: 1250000, demoId: 'B2367' },
-          { name: '夏日来信', id: 'B3390', shareStart: '2026-08-20', shareEnd: '2026-10-15', contractId: 'C2', base: 860000, demoId: 'B4821' }
+          { name: '剧本A_1', id: 'B4821', shareStart: '2026-05-01', shareEnd: '2026-12-31', contractId: 'C1', base: 2200000, demoId: 'B4821' },
+          { name: '剧本A_2', id: 'B2367', shareStart: '2026-08-16', shareEnd: '2026-12-31', contractId: 'C1', base: 1250000, demoId: 'B2367' },
+          { name: '剧本A_3', id: 'B3390', shareStart: '2026-08-20', shareEnd: '2026-10-15', contractId: 'C2', base: 860000, demoId: 'B4821' }
         ]
       },
       {
-        entity: 'Maitian Content Pte. Ltd.', entityId: '256716904247328782', partner: '麦田内容', partnerId: '256716904247328769', signingEntity: 'NETSTORY PTE. LTD.', currency: '人民币', settleType: '按月',
+        entity: '主体B', entityId: '256716904247328782', partner: '合作商B', partnerId: '256716904247328769', signingEntity: 'NETSTORY PTE. LTD.', currency: '人民币', settleType: '按月',
         dramas: [
-          { name: '月色告白', id: 'B9152', shareStart: '2026-05-01', shareEnd: '2026-12-31', contractId: 'C3', base: 1800000, demoId: 'B9152' },
-          { name: '逆光而行', id: 'B7725', shareStart: '2026-05-01', shareEnd: '2026-08-20', contractId: 'C3', base: 1120000, demoId: 'L6480' }
+          { name: '剧本B_1', id: 'B9152', shareStart: '2026-05-01', shareEnd: '2026-12-31', contractId: 'C3', base: 1800000, demoId: 'B9152' },
+          { name: '剧本B_2', id: 'B7725', shareStart: '2026-05-01', shareEnd: '2026-08-20', contractId: 'C3', base: 1120000, demoId: 'L6480' }
         ]
       },
       {
-        entity: '杭州蓝鲸影业有限公司', entityId: '256716904247328783', partner: '蓝鲸影业', partnerId: '256716904247328770', signingEntity: '杭州织光映画科技有限公司', currency: '美元', settleType: '按季度',
+        entity: '主体C', entityId: '256716904247328783', partner: '合作商C', partnerId: '256716904247328770', signingEntity: '杭州织光映画科技有限公司', currency: '美元', settleType: '按季度',
         dramas: [
-          { name: '反转人生', id: 'L3076', shareStart: '2026-02-15', shareEnd: '2026-09-30', contractId: 'C4', base: 620000, taxRate: 6, demoId: 'L3076' },
-          { name: '第二次告白', id: 'L4120', shareStart: '2025-10-01', shareEnd: '2026-09-30', contractId: 'C4', base: 470000, taxRate: 6, demoId: 'B4821' },
-          { name: '城市之光', id: 'L5518', shareStart: '2025-10-01', shareEnd: '2026-05-20', contractId: 'C4', base: 380000, taxRate: 3, demoId: 'L8504' }
+          { name: '剧本C_1', id: 'L3076', shareStart: '2026-02-15', shareEnd: '2026-09-30', contractId: 'C4', base: 620000, taxRate: 6, demoId: 'L3076' },
+          { name: '剧本C_2', id: 'L4120', shareStart: '2025-10-01', shareEnd: '2026-09-30', contractId: 'C4', base: 470000, taxRate: 6, demoId: 'B4821' },
+          { name: '剧本C_3', id: 'L5518', shareStart: '2025-10-01', shareEnd: '2026-05-20', contractId: 'C4', base: 380000, taxRate: 3, demoId: 'L8504' }
         ]
       },
       {
-        entity: 'Miracle Theatre (HK) Limited', entityId: '256716904247328784', partner: '奇迹剧场', partnerId: '256716904247328771', signingEntity: 'NETSTORY PTE. LTD.', currency: '美元', settleType: '按年',
+        entity: '主体D', entityId: '256716904247328784', partner: '合作商D', partnerId: '256716904247328771', signingEntity: 'NETSTORY PTE. LTD.', currency: '美元', settleType: '按年',
         dramas: [
-          { name: '冠军归来', id: 'L6480', shareStart: '2025-07-01', shareEnd: '2025-12-31', contractId: 'C5', base: 5200000, demoId: 'L6480' },
-          { name: '长夜将尽', id: 'L6633', shareStart: '2025-01-01', shareEnd: '2025-10-31', contractId: 'C6', base: 3600000, demoId: 'L3076' }
+          { name: '剧本D_1', id: 'L6480', shareStart: '2025-07-01', shareEnd: '2025-12-31', contractId: 'C5', base: 5200000, demoId: 'L6480' },
+          { name: '剧本D_2', id: 'L6633', shareStart: '2025-01-01', shareEnd: '2025-10-31', contractId: 'C6', base: 3600000, demoId: 'L3076' }
         ]
       },
       {
-        entity: '广州北极星影业有限公司', entityId: '256716904247328785', partner: '北极星影业', partnerId: '256716904247328772', signingEntity: '杭州织光映画科技有限公司', currency: '美元', settleType: '按季度',
+        entity: '主体E', entityId: '256716904247328785', partner: '合作商E', partnerId: '256716904247328772', signingEntity: '杭州织光映画科技有限公司', currency: '美元', settleType: '按季度',
         dramas: [
-          { name: '迷雾之心', id: 'L8504', shareStart: '2025-11-15', shareEnd: '2026-09-30', contractId: 'C7', base: 720000, taxRate: 1, demoId: 'L8504' },
-          { name: '破晓时分', id: 'L9087', shareStart: '2025-10-01', shareEnd: '2026-04-15', contractId: 'C7', base: 540000, taxRate: 0, demoId: 'B9152' }
+          { name: '剧本E_1', id: 'L8504', shareStart: '2025-11-15', shareEnd: '2026-09-30', contractId: 'C7', base: 720000, taxRate: 1, demoId: 'L8504' },
+          { name: '剧本E_2', id: 'L9087', shareStart: '2025-10-01', shareEnd: '2026-04-15', contractId: 'C7', base: 540000, taxRate: 0, demoId: 'B9152' }
         ]
       }
     ];
 
     const PAYEE_BANK = {
-      '杭州星澜文化传媒有限公司': { contact: '姜洋洋', phone: '15604677337', address: '浙江省杭州市西湖区文三路 90 号 3 幢 502 室', bank: '中国银行西溪支行', account: '169010000927' },
-      'Maitian Content Pte. Ltd.': { contact: '林嘉怡', phone: '+65 8123 4567', address: '8 Marina View, #30-05, Singapore 018960', bank: 'DBS Bank Ltd', account: '012-345678-9' },
-      '杭州蓝鲸影业有限公司': { contact: '周牧', phone: '13758201146', address: '浙江省杭州市滨江区江南大道 588 号 12 层', bank: '招商银行杭州滨江支行', account: '571900388210701' },
-      'Miracle Theatre (HK) Limited': { contact: '何静', phone: '+852 6123 8842', address: 'Room 1203, 12/F, Tower 2, Kowloon Commerce Centre, Kwai Chung, HK', bank: 'Bank of China (HK)', account: '012-802-1-023456-7' },
-      '广州北极星影业有限公司': { contact: '陈默', phone: '13802977461', address: '广东省广州市天河区珠江新城华夏路 30 号 18 层', bank: '建设银行广州天河支行', account: '4405016065080023' }
+      '主体A': { contact: '姜洋洋', phone: '15604677337', address: '浙江省杭州市西湖区文三路 90 号 3 幢 502 室', bank: '中国银行西溪支行', account: '169010000927' },
+      '主体B': { contact: '林嘉怡', phone: '+65 8123 4567', address: '8 Marina View, #30-05, Singapore 018960', bank: 'DBS Bank Ltd', account: '012-345678-9' },
+      '主体C': { contact: '周牧', phone: '13758201146', address: '浙江省杭州市滨江区江南大道 588 号 12 层', bank: '招商银行杭州滨江支行', account: '571900388210701' },
+      '主体D': { contact: '何静', phone: '+852 6123 8842', address: 'Room 1203, 12/F, Tower 2, Kowloon Commerce Centre, Kwai Chung, HK', bank: 'Bank of China (HK)', account: '012-802-1-023456-7' },
+      '主体E': { contact: '陈默', phone: '13802977461', address: '广东省广州市天河区珠江新城华夏路 30 号 18 层', bank: '建设银行广州天河支行', account: '4405016065080023' }
     };
     const PAYER_INFO = {
       'NETSTORY PTE. LTD.': { contact: '尚冰', phone: '15310447609', address: '重庆市两江新区大竹林街道星光五路 3 号 4 幢 21-2', bank: '中国银行重庆两江分行', account: '108800012345' },
@@ -882,11 +884,11 @@
     };
 
     const PARTNER_IDS = {
-      '星澜文化': '256716904247328768',
-      '麦田内容': '256716904247328769',
-      '蓝鲸影业': '256716904247328770',
-      '奇迹剧场': '256716904247328771',
-      '北极星影业': '256716904247328772'
+      '合作商A': '256716904247328768',
+      '合作商B': '256716904247328769',
+      '合作商C': '256716904247328770',
+      '合作商D': '256716904247328771',
+      '合作商E': '256716904247328772'
     };
 
     // ===== 基础工具 =====
@@ -976,9 +978,9 @@
     }
     function settlementStatusTag(status) {
       const cls = (status === '已结算' || status === '已结清') ? 'tag-green'
-        : status === '已核算' ? 'tag-blue'
+        : status === '已生成结算单' ? 'tag-blue'
         : status === '问题数据' ? 'tag-red'
-        : status === '待结算' ? 'tag-orange'
+        : status === '已核算待结算' ? 'tag-orange'
         : 'tag-gray';
       return `<span class="tag ${cls}"><span class="dot"></span>${status}</span>`;
     }
@@ -1004,9 +1006,9 @@
     const selectedDetailMetaIds = new Set();
     const extSelectedBillIds = new Set();
     let metaTab = '待核算';
-    let billListTab = '待结算';
-    let extBillListTab = '待结算';
-    let metaFilters = { metaId: '', keyword: '', month: '', entity: '', partner: '', payer: '', settleType: '', currency: '', contract: '', cooperation: [], guaranteeType: [], deduct: '', strategy: '' };
+    let billListTab = '待核算';
+    let extBillListTab = '已核算待结算';
+    let metaFilters = { metaId: '', keyword: '', month: '', entity: '', partner: '', payer: '', settleType: '', currency: '', contract: '', cooperation: [], guaranteeType: [], deduct: '', strategy: '', billCode: '', billStatus: [] };
     let billFilters = { code: '', month: '', entity: '', partner: '', payer: '', settleType: '', currency: '' };
     let extBillFilters = { code: '', entity: '', settleType: '', month: '', currency: '', payer: '' };
     let listFilters = { keyword: '', partner: '', cooperation: '', entity: '', status: '', contract: '' };
@@ -1017,8 +1019,8 @@
     let logScopeBillId = null;
     let logFilters = { code: '', metaId: '', operator: '', start: '', end: '', action: '' };
     let metaLogFilters = { code: '', billCode: '', drama: '', operator: '', start: '', end: '', action: '' };
-    const LOG_ACTIONS = ['生成结算单', '新增元数据', '删除元数据', '删除结算单', '下载预结单', '上传结算单&发票', '标记已结算', '下载结算单&发票'];
-    const META_LOG_ACTIONS = ['标记待核算', '标记已核算', '标记问题数据', '生成结算单', '加入结算单', '从结算单中移除', '标记已结算'];
+    const LOG_ACTIONS = ['生成结算单', '新增元数据', '删除元数据', '删除结算单', '下载预结单', '上传结算单&发票', '推送结算单', '标记待核算', '标记已结算', '下载结算单&发票'];
+    const META_LOG_ACTIONS = ['标记待核算', '标记问题数据', '生成结算单', '加入结算单', '从结算单中移除', '标记已结算'];
 
     let dailyPage = 1;
     let cycleTab = 'bills';
@@ -1141,14 +1143,13 @@
 
     function seedStates(metas, slotCodes) {
       const latestStatuses = {
-        'B4821_20261001_20261031': '已核算',
-        'B2367_20260901_20260930': '已核算',
+        'B4821_20261001_20261031': '待核算',
         'B2367_20261001_20261031': '待核算',
         'B3390_20261001_20261031': '问题数据',
-        'B9152_20261001_20261031': '已核算',
-        'L3076_20260701_20260930': '已核算',
+        'B9152_20261001_20261031': '待核算',
+        'L3076_20260701_20260930': '待核算',
         'L4120_20260701_20260930': '待核算',
-        'L5518_20260401_20260630': '已核算',
+        'L5518_20260401_20260630': '待核算',
         'L6480_20250101_20251231': '待核算',
         'L6633_20250101_20251231': '问题数据',
         'L8504_20260701_20260930': '待核算',
@@ -1166,26 +1167,30 @@
         pm.get(m.start).push(m);
       });
 
-      const PENDING_UPLOADED_CODES = new Set(['2026040505', '2026010304']);
+      const PENDING_UPLOADED_CODES = new Set(['2026010304', '2026010504']);
+      const PENDING_UNPUSHED_CODES = new Set(['2026040305', '2026040505']);
       function seedBill(slotKey, list, status) {
         if (!list.length) return;
         const first = list[0];
         const billId = slotKey;
         const code = slotCodes.get(slotKey);
         const generatedAt = `${addDays(first.end, 7)} 10:00`;
-        const preUploaded = status === '已结算' || (status === '待结算' && PENDING_UPLOADED_CODES.has(code));
+        const preUploaded = status === '已结算' || (status === '已核算待结算' && PENDING_UPLOADED_CODES.has(code));
         const uploadTime = preUploaded ? `${addDays(first.end, 9)} 10:20` : null;
         const metaIds = list.map(m => m.id);
         list.forEach(m => {
           metaBillMap.set(m.id, billId);
-          metaStatusMap.set(m.id, '待结算');
-          pushLog({ billId, billCode: code, metaId: m.id, code: metaLabel(m), action: '标记已核算', operator: '财务-陈静', time: `${addDays(m.end, 6)} 09:30` });
+          metaStatusMap.set(m.id, '已生成结算单');
         });
         billStates.set(billId, { status, uploadedAt: uploadTime, generatedAt });
         pushLog({ billId, billCode: code, code, action: '生成结算单', operator: '财务-陈静', time: generatedAt, metaIds });
         list.forEach(m => {
           pushLog({ billId, billCode: code, metaId: m.id, code: metaLabel(m), action: '生成结算单', operator: '财务-陈静', time: generatedAt });
         });
+        if (status === '已核算待结算') {
+          const pushTime = `${addDays(first.end, 8)} 09:00`;
+          pushLog({ billId, billCode: code, code, action: '推送结算单', operator: '财务-陈静', time: pushTime });
+        }
         if (preUploaded) {
           pushLog({ billId, billCode: code, code, action: '上传结算单&发票', operator: '商务-李婷', time: uploadTime });
         }
@@ -1211,10 +1216,11 @@
           const included = [];
           const excluded = [];
           list.forEach(m => { if (m.id === EXCLUDE_FROM_PENDING) excluded.push(m); else included.push(m); });
-          seedBill(list[0].slotKey, included, '待结算');
+          const code = slotCodes.get(list[0].slotKey);
+          const status = PENDING_UNPUSHED_CODES.has(code) ? '待核算' : '已核算待结算';
+          seedBill(list[0].slotKey, included, status);
           excluded.forEach(m => {
-            metaStatusMap.set(m.id, '已核算');
-            pushLog({ metaId: m.id, code: metaLabel(m), action: '标记已核算', operator: '财务-陈静', time: `${addDays(m.end, 6)} 09:30` });
+            metaStatusMap.set(m.id, '待核算');
           });
         }
         const unassignedStarts = starts.length ? starts.slice(starts.length - 1) : [];
@@ -1222,8 +1228,7 @@
           periodMap.get(start).forEach(m => {
             const st = latestStatuses[m.id] || '待核算';
             metaStatusMap.set(m.id, st);
-            if (st === '已核算') pushLog({ metaId: m.id, code: metaLabel(m), action: '标记已核算', operator: '财务-陈静', time: `${addDays(m.end, 6)} 09:30` });
-            else if (st === '问题数据') pushLog({ metaId: m.id, code: metaLabel(m), action: '标记问题数据', operator: '财务-陈静', time: `${addDays(m.end, 6)} 11:00`, reason: metaIssueReason.get(m.id) || '' });
+            if (st === '问题数据') pushLog({ metaId: m.id, code: metaLabel(m), action: '标记问题数据', operator: '财务-陈静', time: `${addDays(m.end, 6)} 11:00`, reason: metaIssueReason.get(m.id) || '' });
           });
         });
       });
@@ -1256,7 +1261,7 @@
         const first = items[0];
         let state = billStates.get(billId);
         if (!state) {
-          state = { status: '待结算', uploadedAt: null, generatedAt: nowDateTime() };
+          state = { status: '待核算', uploadedAt: null, generatedAt: nowDateTime() };
           billStates.set(billId, state);
         }
         const bill = {
@@ -1284,7 +1289,7 @@
         const b = m.billId ? BILL_BY_ID.get(m.billId) : null;
         m.billCode = b ? b.code : '';
         m.billStatus = b ? b.status : '';
-        m.displayStatus = m.billStatus === '已结算' ? '已结算' : m.status;
+        m.displayStatus = m.billId ? m.billStatus : m.status;
       });
       METAS = metas;
       buildScripts(metas);
@@ -1294,7 +1299,7 @@
       return {
         totalShare: cycles.reduce((s, c) => s + c.payableCNY, 0),
         paid: cycles.filter(c => c.billId && c.billStatus === '已结算').reduce((s, c) => s + c.payableCNY, 0),
-        pending: cycles.filter(c => c.billId && c.billStatus === '待结算').reduce((s, c) => s + c.payableCNY, 0),
+        pending: cycles.filter(c => c.billId && c.billStatus === '已核算待结算').reduce((s, c) => s + c.payableCNY, 0),
         totalHeat: cycles.reduce((s, c) => s + c.heat, 0)
       };
     }
@@ -1303,8 +1308,7 @@
       const set = new Set(cycles.map(c => c.displayStatus || c.status));
       if (set.has('问题数据')) return '问题数据';
       if (set.has('待核算')) return '待核算';
-      if (set.has('已核算')) return '已核算';
-      if (set.has('待结算')) return '待结算';
+      if (set.has('已核算待结算')) return '已核算待结算';
       return '已结算';
     }
     function buildScripts(metas) {
@@ -1345,8 +1349,8 @@
           script.latestCycleLabel = cycles[cycles.length - 1].label;
           const settledCycles = cycles.filter(c => c.billStatus === '已结算');
           script.latestSettledLabel = settledCycles.length ? settledCycles[settledCycles.length - 1].label : '';
-          // 对外：仅展示已核算、待结算状态的数据
-          const extCycles = cycles.filter(c => c.billStatus === '待结算' || c.billStatus === '已结算');
+          // 对外：仅展示已核算待结算、已结算状态的数据
+          const extCycles = cycles.filter(c => c.billStatus === '已核算待结算' || c.billStatus === '已结算');
           const extTotals = computeTotals(extCycles);
           const extDays = [];
           extCycles.forEach(c => c.days.forEach(d => extDays.push(d)));
@@ -1373,7 +1377,7 @@
       return `${slotKey}#${n}`;
     }
 
-    // 生成结算单：完全重新生成，同批次按规则合并新建；同规则已存在待结算结算单则该组失败
+    // 生成结算单：将所选元数据按整合规则合并至待核算结算单；无符合条件的待核算结算单则新建一张待核算结算单
     function generateBillsOnly(metas) {
       buildData();
       const slotGroups = new Map();
@@ -1385,56 +1389,33 @@
       const results = [];
       let billCount = 0;
       slotGroups.forEach((list, slotKey) => {
-        const existingPending = BILLS.find(b => b.slotKey === slotKey && b.status === '待结算');
-        if (existingPending) {
-          list.forEach(m => results.push({ meta: m, ok: false, billId: null, billCode: '', failReason: `已存在待结算结算单 ${existingPending.code}，请使用【加入结算单】` }));
+        const target = BILLS.find(b => b.slotKey === slotKey && b.status === '待核算');
+        if (target) {
+          billCount += 1;
+          const st = billStates.get(target.id);
+          if (st) st.generatedAt = time;
+          pushLog({ billId: target.id, billCode: target.code, code: target.code, action: '新增元数据', operator: '财务-陈静', time, metaIds: list.map(m => m.id) });
+          list.forEach(m => {
+            metaStatusMap.set(m.id, '已生成结算单');
+            metaBillMap.set(m.id, target.id);
+            billLogs.forEach(l => { if (l.metaId === m.id && !l.billId) { l.billId = target.id; l.billCode = target.code; } });
+            pushLog({ billId: target.id, billCode: target.code, metaId: m.id, code: metaLabel(m), action: '加入结算单', operator: '财务-陈静', time });
+            results.push({ meta: m, ok: true, billId: target.id, billCode: target.code, failReason: '' });
+          });
           return;
         }
         const id = nextBillId(slotKey);
         const baseCode = SLOT_CODES.get(slotKey);
         const code = id === slotKey ? baseCode : `${baseCode}-${id.split('#')[1]}`;
-        billStates.set(id, { status: '待结算', uploadedAt: null, generatedAt: time });
+        billStates.set(id, { status: '待核算', uploadedAt: null, generatedAt: time });
         billCount += 1;
         pushLog({ billId: id, billCode: code, code, action: '生成结算单', operator: '财务-陈静', time, metaIds: list.map(m => m.id) });
         list.forEach(m => {
-          metaStatusMap.set(m.id, '待结算');
+          metaStatusMap.set(m.id, '已生成结算单');
           metaBillMap.set(m.id, id);
           billLogs.forEach(l => { if (l.metaId === m.id && !l.billId) { l.billId = id; l.billCode = code; } });
           pushLog({ billId: id, billCode: code, metaId: m.id, code: metaLabel(m), action: '生成结算单', operator: '财务-陈静', time });
           results.push({ meta: m, ok: true, billId: id, billCode: code, failReason: '' });
-        });
-      });
-      buildData();
-      return { results, billCount };
-    }
-
-    // 加入结算单：按规则加入现有待结算结算单；无符合条件的待结算结算单则失败
-    function joinBillsOnly(metas) {
-      buildData();
-      const slotGroups = new Map();
-      metas.forEach(m => {
-        if (!slotGroups.has(m.slotKey)) slotGroups.set(m.slotKey, []);
-        slotGroups.get(m.slotKey).push(m);
-      });
-      const time = nowDateTime();
-      const results = [];
-      let billCount = 0;
-      slotGroups.forEach((list, slotKey) => {
-        const target = BILLS.find(b => b.slotKey === slotKey && b.status === '待结算');
-        if (!target) {
-          list.forEach(m => results.push({ meta: m, ok: false, billId: null, billCode: '', failReason: '未找到符合条件的待结算结算单' }));
-          return;
-        }
-        billCount += 1;
-        const st = billStates.get(target.id);
-        if (st) st.generatedAt = time;
-        pushLog({ billId: target.id, billCode: target.code, code: target.code, action: '新增元数据', operator: '财务-陈静', time, metaIds: list.map(m => m.id) });
-        list.forEach(m => {
-          metaStatusMap.set(m.id, '待结算');
-          metaBillMap.set(m.id, target.id);
-          billLogs.forEach(l => { if (l.metaId === m.id && !l.billId) { l.billId = target.id; l.billCode = target.code; } });
-          pushLog({ billId: target.id, billCode: target.code, metaId: m.id, code: metaLabel(m), action: '加入结算单', operator: '财务-陈静', time });
-          results.push({ meta: m, ok: true, billId: target.id, billCode: target.code, failReason: '' });
         });
       });
       buildData();
@@ -1529,6 +1510,7 @@
       }
       if (kind === 'meta-coop') return COOP_MODES.map(v => ({ value: v, label: v, search: v }));
       if (kind === 'meta-guarantee') return ['共用保底', '独立保底', '无保底'].map(v => ({ value: v, label: v, search: v }));
+      if (kind === 'meta-billstatus') return BILL_STATUSES.map(v => ({ value: v, label: v, search: v }));
       if (kind === 'log-drama') {
         const out = [];
         BILL_ENTITIES.forEach(ent => ent.dramas.forEach(drama => out.push({ value: drama.id, label: drama.name, sub: drama.id, search: `${drama.name} ${drama.id}` })));
@@ -1536,7 +1518,7 @@
       }
       return [];
     }
-    function isMultiPicker(kind) { return kind === 'meta-coop' || kind === 'meta-guarantee'; }
+    function isMultiPicker(kind) { return kind === 'meta-coop' || kind === 'meta-guarantee' || kind === 'meta-billstatus'; }
     function pickerDisplayText(kind, value) {
       if (!value) return '';
       const opt = pickerOptions(kind).find(o => o.value === value);
@@ -1618,7 +1600,7 @@
       const span = trigger ? trigger.querySelector('span') : null;
       const opts = pickerOptions(kind);
       const selected = (hidden && hidden.value ? hidden.value.split('|||').filter(Boolean) : []).map(v => (opts.find(o => o.value === v) || { label: v }).label);
-      const placeholder = kind === 'meta-coop' ? '全部合作类型' : '全部保底规则';
+      const placeholder = kind === 'meta-coop' ? '全部合作类型' : kind === 'meta-guarantee' ? '全部保底规则' : '全部结算单状态';
       if (span) span.textContent = selected.length ? selected.join('、') : placeholder;
       if (trigger) {
         trigger.classList.toggle('placeholder', !selected.length);
@@ -1628,6 +1610,7 @@
     function metaFilterHint(kind) {
       if (kind === 'meta-coop') return metaFilters.cooperation.length ? metaFilters.cooperation.join('、') : '全部合作类型';
       if (kind === 'meta-guarantee') return metaFilters.guaranteeType.length ? metaFilters.guaranteeType.join('、') : '全部保底规则';
+      if (kind === 'meta-billstatus') return metaFilters.billStatus.length ? metaFilters.billStatus.join('、') : '全部结算单状态';
       return '';
     }
 
@@ -1665,7 +1648,7 @@
       return `<div class="issue-reason-cell"><span class="issue-reason-text">${esc(shown)}</span>${truncated ? `<button type="button" class="link-btn issue-view" data-tip="${esc(text)}" onmouseenter="showFloatTip(event, this)" onmousemove="moveFloatTip(event)" onmouseleave="hideFloatTip()">查看</button>` : ''}</div>`;
     }
     function metaRow(m, showBill, showIssue) {
-      const billCell = showBill ? `<td>${m.billId ? `<button class="link-btn bill-id" onclick="go('#/bill/${encodeURIComponent(m.billId)}')">${m.billCode}</button>` : '<span class="muted">—</span>'}</td>` : '';
+      const billCell = showBill ? `<td>${m.billId ? `<div class="bill-status-cell"><button class="link-btn bill-id" onclick="go('#/bill/${encodeURIComponent(m.billId)}')">${m.billCode}</button>${settlementStatusTag(m.billStatus)}</div>` : '<span class="muted">—</span>'}</td>` : '';
       const issueCell = showIssue ? `<td class="cell-wrap">${issueReasonCell(m)}</td>` : '';
       const fxCell = m.currency === '人民币' ? `<div>${m.fxRate.toFixed(4)}</div><div class="subtext">${m.fxMonth}</div>` : '';
       return `<tr>
@@ -1709,9 +1692,7 @@
       const keyword = metaFilters.keyword.toLowerCase();
       const metaIdKey = metaFilters.metaId.toLowerCase();
       const filtered = METAS.filter(m => {
-        if (metaTab === '待结算') { if (m.billStatus !== '待结算') return false; }
-        else if (metaTab === '已结算') { if (m.billStatus !== '已结算') return false; }
-        else if (m.status !== metaTab) return false;
+        if (m.status !== metaTab) return false;
         const inMonth = !metaFilters.month || (m.start.slice(0, 7) <= metaFilters.month && m.end.slice(0, 7) >= metaFilters.month);
         return (!metaIdKey || m.id.toLowerCase().includes(metaIdKey))
           && (!keyword || `${m.dramaName}${m.dramaId}`.toLowerCase().includes(keyword))
@@ -1725,18 +1706,29 @@
           && (!metaFilters.cooperation.length || metaFilters.cooperation.includes(m.cooperation))
           && (!metaFilters.guaranteeType.length || metaFilters.guaranteeType.includes(m.guaranteeType))
           && (!metaFilters.deduct || (metaFilters.deduct === '是' ? m.deduct === true : m.deduct === false))
-          && (!metaFilters.strategy || m.strategyName === metaFilters.strategy);
+          && (!metaFilters.strategy || m.strategyName === metaFilters.strategy)
+          && (!metaFilters.billCode || (m.billCode || '').includes(metaFilters.billCode))
+          && (!metaFilters.billStatus.length || metaFilters.billStatus.includes(m.billStatus));
       });
       currentMetas = filtered;
-      const showBillCol = metaTab === '待结算' || metaTab === '已结算';
+      const showBillCol = metaTab === '已生成结算单';
       const showIssueCol = metaTab === '问题数据';
       const widths = [36, 172, 96];
-      if (showBillCol) widths.push(104);
+      if (showBillCol) widths.push(140);
       if (showIssueCol) widths.push(190);
       widths.push(108, 122, 176, 122, 122, 66, 64, 108, 68, 86, 196, 64, 72, 104, 78, 244, 112, 126, 104, 126, 108, 118, 136, 92);
       const tableWidth = widths.reduce((s, w) => s + w, 0);
-      const billTh = showBillCol ? '<th>结算单ID</th>' : '';
+      const billTh = showBillCol ? '<th>结算单</th>' : '';
       const issueTh = showIssueCol ? '<th>问题原因</th>' : '';
+      const billFilterHtml = showBillCol ? `
+            <div class="field"><label>结算单ID</label><input id="meta-bill-code" class="input" style="width:140px" value="${esc(metaFilters.billCode)}" placeholder="结算单ID" onkeydown="if(event.key==='Enter')applyMetaFilters()"></div>
+            <div class="field"><label>结算单状态</label>
+              <div class="picker" id="picker-meta-billstatus" style="width:200px">
+                <button type="button" class="picker-trigger ${metaFilters.billStatus.length ? '' : 'placeholder'}" onclick="togglePicker('meta-billstatus')" title="${esc(metaFilterHint('meta-billstatus'))}"><span>${esc(metaFilterHint('meta-billstatus'))}</span><span>▾</span></button>
+                <input type="hidden" class="picker-value" id="meta-billstatus" value="${esc(metaFilters.billStatus.join('|||'))}">
+                <div class="picker-menu"></div>
+              </div>
+            </div>` : '';
       document.getElementById('main').innerHTML = `
         <div class="page-heading"><h1 class="page-title">结算元数据</h1></div>
         <div class="tabs status-tabs">
@@ -1781,6 +1773,7 @@
                 <span class="picker-caret">▾</span><div class="picker-menu"></div>
               </div>
             </div>
+            ${billFilterHtml}
             <div class="filter-actions"><button class="btn btn-primary" onclick="applyMetaFilters()">查询</button><button class="btn" onclick="resetMetaFilters()">重置</button></div>
           </div>
         </div>
@@ -1834,6 +1827,7 @@
     function applyMetaFilters() {
       const coopVal = document.getElementById('meta-coop') ? document.getElementById('meta-coop').value : '';
       const guaranteeVal = document.getElementById('meta-guarantee') ? document.getElementById('meta-guarantee').value : '';
+      const billStatusVal = document.getElementById('meta-billstatus') ? document.getElementById('meta-billstatus').value : '';
       metaFilters = {
         metaId: document.getElementById('meta-id').value.trim(),
         keyword: document.getElementById('meta-keyword').value.trim(),
@@ -1847,13 +1841,15 @@
         cooperation: coopVal ? coopVal.split('|||').filter(Boolean) : [],
         guaranteeType: guaranteeVal ? guaranteeVal.split('|||').filter(Boolean) : [],
         deduct: document.getElementById('meta-deduct').value,
-        strategy: document.getElementById('meta-strategy').value
+        strategy: document.getElementById('meta-strategy').value,
+        billCode: document.getElementById('meta-bill-code') ? document.getElementById('meta-bill-code').value.trim() : '',
+        billStatus: billStatusVal ? billStatusVal.split('|||').filter(Boolean) : []
       };
       selectedMetaIds.clear();
       renderMetaList();
     }
     function resetMetaFilters() {
-      metaFilters = { metaId: '', keyword: '', month: '', entity: '', partner: '', payer: '', settleType: '', currency: '', contract: '', cooperation: [], guaranteeType: [], deduct: '', strategy: '' };
+      metaFilters = { metaId: '', keyword: '', month: '', entity: '', partner: '', payer: '', settleType: '', currency: '', contract: '', cooperation: [], guaranteeType: [], deduct: '', strategy: '', billCode: '', billStatus: [] };
       selectedMetaIds.clear();
       renderMetaList();
     }
@@ -1873,13 +1869,9 @@
       if (!area) return;
       let buttons = '';
       if (metaTab === '待核算') {
-        buttons = `<button class="btn btn-small" onclick="metaBatchSetStatus('已核算')">标记已核算</button><button class="btn btn-small" onclick="metaBatchSetStatus('问题数据')">标记问题数据</button>`;
-      } else if (metaTab === '已核算') {
-        buttons = `<button class="btn btn-small btn-primary" onclick="metaBatchGenerateBills()">生成结算单</button><button class="btn btn-small" onclick="metaBatchJoinBills()">加入结算单</button><button class="btn btn-small" onclick="metaBatchSetStatus('问题数据')">标记问题数据</button><button class="btn btn-small" onclick="metaBatchSetStatus('待核算')">标记待核算</button>`;
+        buttons = `<button class="btn btn-small btn-primary" onclick="metaBatchGenerateBills()">生成结算单</button><button class="btn btn-small" onclick="metaBatchSetStatus('问题数据')">标记问题数据</button>`;
       } else if (metaTab === '问题数据') {
-        buttons = `<button class="btn btn-small" onclick="metaBatchSetStatus('已核算')">标记已核算</button><button class="btn btn-small" onclick="metaBatchSetStatus('待核算')">标记待核算</button>`;
-      } else if (metaTab === '待结算') {
-        buttons = `<button class="btn btn-small" onclick="metaBatchRemoveFromBill()">从结算单中移除</button>`;
+        buttons = `<button class="btn btn-small btn-primary" onclick="metaBatchGenerateBills()">生成结算单</button><button class="btn btn-small" onclick="metaBatchSetStatus('待核算')">标记待核算</button>`;
       }
       buttons += `<span class="export-wrap"><button class="btn btn-small btn-primary" onclick="toggleExportMenu(event)">数据导出 ▾</button><div class="export-menu" id="export-menu"><button onclick="openExportBill()">短剧结算单导出</button><button onclick="openExportDaily()">短剧明细导出</button></div></span><button class="btn btn-small" onclick="openMetaOperationLogs()">操作记录</button>`;
       const count = selectedMetaIds.size;
@@ -1898,7 +1890,7 @@
         <div class="modal-head"><div class="modal-title">标记问题数据</div><button class="modal-close" onclick="closeModal()">×</button></div>
         <div class="modal-body">
           <div class="issue-modal-tip">已选择 ${count} 条元数据，填写问题原因后标记为【问题数据】。</div>
-          <div class="issue-field"><label>问题原因（非必填）</label><textarea id="issue-reason-input" class="issue-textarea" rows="4" placeholder="请输入问题原因"></textarea></div>
+          <div class="issue-field"><label>问题原因（必填）</label><textarea id="issue-reason-input" class="issue-textarea" rows="4" placeholder="请输入问题原因"></textarea></div>
         </div>
         <div class="modal-foot"><button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="confirmMarkIssue()">确认标记</button></div>
       </div></div>`;
@@ -1908,13 +1900,14 @@
     function confirmMarkIssue() {
       const input = document.getElementById('issue-reason-input');
       const reason = input ? input.value.trim() : '';
+      if (!reason) { showToast('请填写问题原因'); return; }
       closeModal();
       applyMetaStatusBatch('问题数据', reason);
     }
     function applyMetaStatusBatch(status, reason) {
       if (!selectedMetaIds.size) { showToast('请先选择元数据'); return; }
       const selected = METAS.filter(m => selectedMetaIds.has(m.id));
-      const locked = selected.filter(m => m.status === '待结算');
+      const locked = selected.filter(m => m.status === '已生成结算单');
       if (locked.length) {
         openAlert('无法修改状态', `以下元数据已加入结算单，无法直接修改状态：\n${locked.map(m => metaLabel(m)).join('、')}`);
         return;
@@ -1938,74 +1931,15 @@
     function metaBatchGenerateBills() {
       if (!selectedMetaIds.size) { showToast('请先选择元数据'); return; }
       const selected = METAS.filter(m => selectedMetaIds.has(m.id));
-      const invalid = selected.filter(m => m.status !== '已核算');
+      const invalid = selected.filter(m => m.status !== '待核算' && m.status !== '问题数据');
       if (invalid.length) {
-        openAlert('无法生成结算单', `仅【已核算】状态的元数据可以生成结算单：\n${invalid.map(m => `${metaLabel(m)}（${m.status}）`).join('、')}`);
+        openAlert('无法生成结算单', `以下元数据已加入结算单，无法生成结算单：\n${invalid.map(m => `${metaLabel(m)}（${m.status}）`).join('、')}`);
         return;
       }
       const result = generateBillsOnly(selected);
       selectedMetaIds.clear();
       renderMetaList();
       openBillActionResult('generate', result);
-    }
-    function metaBatchJoinBills() {
-      if (!selectedMetaIds.size) { showToast('请先选择元数据'); return; }
-      const selected = METAS.filter(m => selectedMetaIds.has(m.id));
-      const invalid = selected.filter(m => m.status !== '已核算');
-      if (invalid.length) {
-        openAlert('无法加入结算单', `仅【已核算】状态的元数据可以加入结算单：\n${invalid.map(m => `${metaLabel(m)}（${m.status}）`).join('、')}`);
-        return;
-      }
-      const result = joinBillsOnly(selected);
-      selectedMetaIds.clear();
-      renderMetaList();
-      openBillActionResult('join', result);
-    }
-    function metaBatchRemoveFromBill() {
-      if (!selectedMetaIds.size) { showToast('请先选择元数据'); return; }
-      buildData();
-      const selected = METAS.filter(m => selectedMetaIds.has(m.id));
-      const invalid = selected.filter(m => !m.billId || m.billStatus !== '待结算');
-      if (invalid.length) {
-        openAlert('无法从结算单中移除', `以下元数据未加入待结算结算单：\n${invalid.map(m => metaLabel(m)).join('、')}`);
-        return;
-      }
-      const time = nowDateTime();
-      const byBill = new Map();
-      selected.forEach(m => {
-        if (!byBill.has(m.billId)) byBill.set(m.billId, []);
-        byBill.get(m.billId).push(m);
-      });
-      let removed = 0;
-      let deletedBills = 0;
-      byBill.forEach((list, billId) => {
-        const bill = BILL_BY_ID.get(billId);
-        if (!bill || bill.status !== '待结算') return;
-        const removeIds = [];
-        list.forEach(m => {
-          metaStatusMap.set(m.id, '待核算');
-          metaBillMap.delete(m.id);
-          metaIssueReason.delete(m.id);
-          removeIds.push(m.id);
-          pushLog({ billId, billCode: bill.code, metaId: m.id, code: metaLabel(m), action: '从结算单中移除', operator: '财务-陈静', time });
-          removed += 1;
-        });
-        pushLog({ billId, billCode: bill.code, code: bill.code, action: '删除元数据', operator: '财务-陈静', time, metaIds: removeIds });
-        const removeSet = new Set(removeIds);
-        const remaining = bill.items.filter(m => !removeSet.has(m.id));
-        if (!remaining.length) {
-          pushLog({ billId, billCode: bill.code, code: bill.code, action: '删除结算单', operator: '财务-陈静', time, metaIds: removeIds });
-          billStates.delete(billId);
-          deletedBills += 1;
-        } else {
-          const st = billStates.get(billId);
-          if (st) st.generatedAt = time;
-        }
-      });
-      selectedMetaIds.clear();
-      buildData();
-      renderMetaList();
-      showToast(`已从结算单中移除 ${removed} 条元数据${deletedBills ? `，${deletedBills} 张结算单已无元数据并自动删除` : ''}`);
     }
 
     // ===== 结算单列表（对内） =====
@@ -2066,7 +2000,7 @@
               <td class="num"><span class="money">${money(b.amountUSD)}</span></td>
               <td class="num">${b.currency === '人民币' ? `<span class="money strong">${cny(b.amount)}</span><div class="fx-line">汇率 ${b.fxMonth}：${b.fxRate.toFixed(4)}</div>` : `<span class="money strong">${money(b.amount)}</span>`}</td>
               <td><span class="recent-cycle">${b.generatedAt}</span><button class="link-btn gen-download" onclick="previewPreBill('${esc(b.id)}')">下载预结单</button></td>
-              <td><span class="recent-cycle">${b.uploadedAt || '—'}</span>${b.uploadedAt ? `<button class="link-btn gen-download" onclick="downloadDocsById('${esc(b.id)}')">下载结算单&amp;发票</button>` : (b.status === '待结算' ? `<button class="link-btn gen-download" onclick="uploadBillDocs('${esc(b.id)}')">上传结算单&amp;发票</button>` : '')}</td>
+              <td><span class="recent-cycle">${b.uploadedAt || '—'}</span>${b.uploadedAt ? `<button class="link-btn gen-download" onclick="downloadDocsById('${esc(b.id)}')">下载结算单&amp;发票</button>` : (b.status === '已核算待结算' ? `<button class="link-btn gen-download" onclick="uploadBillDocs('${esc(b.id)}')">上传结算单&amp;发票</button>` : '')}</td>
               <td class="op-sticky"><button class="btn btn-small" onclick="go('#/bill/${encodeURIComponent(b.id)}')">详情</button></td>
             </tr>`).join('') || `<tr><td colspan="16"><div class="empty">暂无数据</div></td></tr>`}</tbody>
           </table></div>
@@ -2112,9 +2046,15 @@
       const area = document.getElementById('bill-batch-area');
       if (!area) return;
       const count = selectedBillIds.size;
-      const buttons = billListTab === '待结算'
-        ? `<button class="btn btn-small" onclick="downloadPreBills()">下载预结单</button><button class="btn btn-small" onclick="demoImportBillDocs()">上传结算单&amp;发票</button><button class="btn btn-small" onclick="billBatchSetSettled()">标记已结算</button><button class="btn btn-small" onclick="openOperationLogs()">操作记录</button><button class="btn btn-small btn-primary" onclick="downloadSettlementDocs()">下载结算单&amp;发票</button><button class="btn btn-small" onclick="openDeleteBillsModal()">删除结算单</button>`
-        : `<button class="btn btn-small" onclick="downloadPreBills()">下载预结单</button><button class="btn btn-small" onclick="openOperationLogs()">操作记录</button><button class="btn btn-small btn-primary" onclick="downloadSettlementDocs()">下载结算单&amp;发票</button>`;
+      let buttons = '';
+      if (billListTab === '待核算') {
+        buttons = `<button class="btn btn-small btn-primary" onclick="pushBills()">推送结算单</button><button class="btn btn-small" onclick="openDeleteBillsModal()">删除结算单</button><button class="btn btn-small" onclick="downloadPreBills()">下载预结单</button>`;
+      } else if (billListTab === '已核算待结算') {
+        buttons = `<button class="btn btn-small" onclick="markBillsPending()">标记待核算</button><button class="btn btn-small" onclick="openDeleteBillsModal()">删除结算单</button><button class="btn btn-small" onclick="downloadPreBills()">下载预结单</button><button class="btn btn-small" onclick="demoImportBillDocs()">上传结算单&amp;发票</button><button class="btn btn-small" onclick="downloadSettlementDocs()">下载结算单&amp;发票</button><button class="btn btn-small btn-primary" onclick="billBatchSetSettled()">标记已结算</button>`;
+      } else if (billListTab === '已结算') {
+        buttons = `<button class="btn btn-small btn-primary" onclick="downloadSettlementDocs()">下载结算单&amp;发票</button>`;
+      }
+      buttons += `<button class="btn btn-small" onclick="openExportBillList()">导出数据</button><button class="btn btn-small" onclick="openOperationLogs()">操作记录</button>`;
       area.style.display = 'block';
       area.innerHTML = `<div class="batch-actions">${buttons}</div>${count ? `<div class="batch-hint">已选择 ${count} 张结算单</div>` : ''}`;
     }
@@ -2126,10 +2066,47 @@
       </div></div>`;
       document.body.style.overflow = 'hidden';
     }
+    function pushBills() {
+      if (!selectedBillIds.size) { showToast('请先选择结算单'); return; }
+      buildData();
+      const selected = BILLS.filter(b => selectedBillIds.has(b.id) && b.status === '待核算');
+      if (!selected.length) { showToast('请先选择待核算的结算单'); return; }
+      const empty = selected.filter(b => !b.items.length);
+      if (empty.length) {
+        openAlert('无法推送结算单', `以下结算单下无元数据，无法推送：\n${empty.map(b => b.code).join('、')}`);
+        return;
+      }
+      const time = nowDateTime();
+      selected.forEach(b => {
+        const st = billStates.get(b.id);
+        if (st) st.status = '已核算待结算';
+        pushLog({ billId: b.id, billCode: b.code, code: b.code, action: '推送结算单', operator: '财务-陈静', time });
+      });
+      selectedBillIds.clear();
+      buildData();
+      renderBillList();
+      showToast(`已推送 ${selected.length} 张结算单`);
+    }
+    function markBillsPending() {
+      if (!selectedBillIds.size) { showToast('请先选择结算单'); return; }
+      buildData();
+      const selected = BILLS.filter(b => selectedBillIds.has(b.id) && b.status === '已核算待结算');
+      if (!selected.length) { showToast('请先选择已核算待结算的结算单'); return; }
+      const time = nowDateTime();
+      selected.forEach(b => {
+        const st = billStates.get(b.id);
+        if (st) st.status = '待核算';
+        pushLog({ billId: b.id, billCode: b.code, code: b.code, action: '标记待核算', operator: '财务-陈静', time });
+      });
+      selectedBillIds.clear();
+      buildData();
+      renderBillList();
+      showToast(`已标记为待核算 ${selected.length} 张结算单`);
+    }
     function billBatchSetSettled() {
       if (!selectedBillIds.size) { showToast('请先选择结算单'); return; }
       buildData();
-      const selected = BILLS.filter(b => selectedBillIds.has(b.id));
+      const selected = BILLS.filter(b => selectedBillIds.has(b.id) && b.status === '已核算待结算');
       const notUploaded = selected.filter(b => !b.uploadedAt);
       if (notUploaded.length) {
         openAlert('无法标记已结算', `以下结算单尚未上传结算单&发票，请先上传后再标记已结算：\n${notUploaded.map(b => b.code).join('、')}`);
@@ -2215,7 +2192,7 @@
       const isExt = mode === 'external';
       buildData();
       const scope = isExt ? BILLS.filter(extAllowedBill) : BILLS;
-      const pending = scope.filter(b => b.status === '待结算' && !b.uploadedAt);
+      const pending = scope.filter(b => b.status === '已核算待结算' && !b.uploadedAt);
       const time = nowDateTime();
       const imported = [];
       pending.forEach(b => {
@@ -2257,7 +2234,7 @@
       if (!files.length) { showToast('请选择要上传的文件'); return; }
       const isExt = mode === 'external';
       buildData();
-      const pool = (isExt ? BILLS.filter(extAllowedBill) : BILLS).filter(b => b.status === '待结算');
+      const pool = (isExt ? BILLS.filter(extAllowedBill) : BILLS).filter(b => b.status === '已核算待结算');
       const matched = new Set();
       const bad = [];
       files.forEach(file => {
@@ -2287,7 +2264,7 @@
     function deleteStatusFormHtml() {
       return `<div class="issue-field"><label>将元数据设置为</label>
         <div class="delete-status-group">
-          ${['待核算', '已核算', '问题数据'].map((v, i) => `<label><input type="radio" name="deleteMetaStatus" value="${v}" ${i === 0 ? 'checked' : ''} onchange="toggleDeleteReasonField(this.value)">${v}</label>`).join('')}
+          ${['待核算', '问题数据'].map((v, i) => `<label><input type="radio" name="deleteMetaStatus" value="${v}" ${i === 0 ? 'checked' : ''} onchange="toggleDeleteReasonField(this.value)">${v}</label>`).join('')}
         </div>
       </div>
       <div class="issue-field delete-reason-field" id="delete-reason-field">
@@ -2320,13 +2297,18 @@
     function openDeleteBillsModal() {
       if (!selectedBillIds.size) { showToast('请先选择结算单'); return; }
       buildData();
-      const selected = BILLS.filter(b => selectedBillIds.has(b.id) && b.status === '待结算');
-      if (!selected.length) { showToast('请先选择待结算的结算单'); return; }
+      const selected = BILLS.filter(b => selectedBillIds.has(b.id) && (b.status === '待核算' || b.status === '已核算待结算'));
+      if (!selected.length) { showToast('请先选择待核算或已核算待结算的结算单'); return; }
       const codes = selected.map(b => b.code).join('、');
+      const uploaded = selected.filter(b => b.uploadedAt);
+      const uploadWarn = uploaded.length
+        ? `<div class="batch-error-text">以下结算单已上传结算单&amp;发票，是否删除：\n${uploaded.map(b => b.code).join('、')}</div>`
+        : '';
       document.getElementById('modal-root').innerHTML = `<div class="modal-mask" onclick="if(event.target===this)closeModal()"><div class="modal modal-small" role="dialog" aria-modal="true" aria-label="删除结算单">
         <div class="modal-head"><div class="modal-title">删除结算单</div><button class="modal-close" onclick="closeModal()">×</button></div>
         <div class="modal-body">
           <div class="batch-error-text">确认删除所选 ${selected.length} 张结算单？删除后其下元数据状态将按以下设置更新：\n${codes}</div>
+          ${uploadWarn}
           ${deleteStatusFormHtml()}
         </div>
         <div class="modal-foot"><button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="confirmDeleteBills()">确认删除</button></div>
@@ -2338,7 +2320,7 @@
       if (!form) return;
       buildData();
       const ids = [...selectedBillIds];
-      const bills = BILLS.filter(b => ids.includes(b.id) && b.status === '待结算');
+      const bills = BILLS.filter(b => ids.includes(b.id) && (b.status === '待核算' || b.status === '已核算待结算'));
       const time = nowDateTime();
       bills.forEach(bill => {
         const items = bill.items.slice();
@@ -2372,7 +2354,7 @@
     }
     function renderBillDetail(bill, mode = 'internal', keepSelection = false) {
       const isExt = mode === 'external';
-      const editable = !isExt && bill.status === '待结算';
+      const editable = !isExt && (bill.status === '待核算' || bill.status === '已核算待结算');
       if (!editable || !keepSelection) selectedDetailMetaIds.clear();
       if (editable) {
         const validIds = new Set(bill.items.map(m => m.id));
@@ -2417,7 +2399,7 @@
                 ${isExt ? '' : `<span class="doc-time">${bill.uploadedAt || '—'}</span>`}
                 ${bill.uploadedAt
                   ? `<button class="btn btn-small" onclick="downloadDocsById('${esc(bill.id)}')">下载结算单&amp;发票</button>`
-                  : (bill.status === '待结算' ? `<button class="btn btn-small btn-primary" onclick="uploadBillDocs('${esc(bill.id)}','detail','${mode}')">上传结算单&amp;发票</button>` : '')}
+                  : (bill.status === '已核算待结算' ? `<button class="btn btn-small btn-primary" onclick="uploadBillDocs('${esc(bill.id)}','detail','${mode}')">上传结算单&amp;发票</button>` : '')}
               </div>
             </div>
           </div>
@@ -2443,7 +2425,7 @@
         <div class="card">
           <div class="card-head">
             <div class="card-title">结算单明细</div>
-            ${editable ? `<div class="detail-card-actions"><button class="btn btn-small btn-primary" onclick="openAddMetaModal('${esc(bill.id)}')">新增元数据</button><button class="btn btn-small" onclick="deleteBillConfirm('${esc(bill.id)}')">删除结算单</button></div>` : ''}
+            ${editable ? `<div class="detail-card-actions"><button class="btn btn-small btn-primary" onclick="openAddMetaModal('${esc(bill.id)}')">加入元数据</button><button class="btn btn-small" onclick="deleteBillConfirm('${esc(bill.id)}')">删除结算单</button></div>` : ''}
           </div>
           ${editable ? `<div id="detail-meta-batch" class="detail-meta-batch"><div class="batch-actions"><button class="btn btn-small" onclick="openDeleteDetailMetasModal('${esc(bill.id)}')">删除元数据</button></div><span class="batch-hint" id="detail-meta-batch-hint">${selectedDetailMetaIds.size ? `已选择 ${selectedDetailMetaIds.size} 条元数据` : ''}</span></div>` : ''}
           <div class="table-wrap"><table class="list-table detail-bill-table${editable ? ' has-check' : ''}" style="min-width:${tableMin}px">
@@ -2483,8 +2465,8 @@
     function openAddMetaModal(billId) {
       buildData();
       const bill = BILL_BY_ID.get(billId);
-      if (!bill || bill.status !== '待结算') return;
-      const candidates = METAS.filter(m => !m.billId && m.slotKey === bill.slotKey && m.status === '已核算');
+      if (!bill || (bill.status !== '待核算' && bill.status !== '已核算待结算')) return;
+      const candidates = METAS.filter(m => !m.billId && m.slotKey === bill.slotKey && (m.status === '待核算' || m.status === '问题数据'));
       const body = candidates.length ? `<div class="table-wrap"><table class="mini-table add-meta-table">
         <colgroup><col style="width:40px"><col style="width:180px"><col style="width:150px"><col style="width:120px"><col style="width:120px"><col style="width:110px"><col style="width:130px"><col style="width:110px"><col style="width:120px"></colgroup>
         <thead><tr><th><input class="row-check" type="checkbox" aria-label="全选" onchange="toggleAddMetaAll(this.checked)"></th><th>剧本信息</th><th>结算时间</th><th class="num">热度值</th><th class="num">本期应分成金额<span class="th-note">美元</span></th><th class="num">扣减保底<span class="th-note">美元</span></th><th class="num">分成金额（税前）<span class="th-note">美元</span></th><th class="num">应减税额<span class="th-note">美元</span></th><th class="num">实际分成金额<span class="th-note">美元</span></th></tr></thead>
@@ -2500,10 +2482,10 @@
           <td class="num"><span class="money strong">${money(m.netUSD)}</span></td>
         </tr>`).join('')}</tbody>
       </table></div>` : '<div class="empty">暂无可加入的元数据</div>';
-      document.getElementById('modal-root').innerHTML = `<div class="modal-mask" onclick="if(event.target===this)closeModal()"><div class="modal" style="width:min(1080px,96vw)" role="dialog" aria-modal="true" aria-label="新增元数据">
-        <div class="modal-head"><div class="modal-title">新增元数据</div><button class="modal-close" onclick="closeModal()">×</button></div>
+      document.getElementById('modal-root').innerHTML = `<div class="modal-mask" onclick="if(event.target===this)closeModal()"><div class="modal" style="width:min(1080px,96vw)" role="dialog" aria-modal="true" aria-label="加入元数据">
+        <div class="modal-head"><div class="modal-title">加入元数据</div><button class="modal-close" onclick="closeModal()">×</button></div>
         <div class="modal-body">
-          <div class="export-hint">仅展示符合同一乙方主体、同一币种、同一发票、同一结算周期，且状态为【已核算】、尚未加入结算单的元数据。</div>
+          <div class="export-hint">仅展示符合同一乙方主体、同一币种、同一发票、同一结算周期，且状态为【待核算】或【问题数据】、尚未加入结算单的元数据。</div>
           ${body}
         </div>
         <div class="modal-foot"><button class="btn" onclick="closeModal()">取消</button><button class="btn btn-primary" onclick="submitAddMetas('${esc(bill.id)}')">确认加入</button></div>
@@ -2518,13 +2500,13 @@
       if (!ids.length) { showToast('请先选择元数据'); return; }
       buildData();
       const bill = BILL_BY_ID.get(billId);
-      if (!bill || bill.status !== '待结算') { closeModal(); return; }
+      if (!bill || (bill.status !== '待核算' && bill.status !== '已核算待结算')) { closeModal(); return; }
       const time = nowDateTime();
       const addedIds = [];
       ids.forEach(id => {
         const m = METAS.find(x => x.id === id);
-        if (!m || m.billId || m.status !== '已核算' || m.slotKey !== bill.slotKey) return;
-        metaStatusMap.set(id, '待结算');
+        if (!m || m.billId || (m.status !== '待核算' && m.status !== '问题数据') || m.slotKey !== bill.slotKey) return;
+        metaStatusMap.set(id, '已生成结算单');
         metaBillMap.set(id, billId);
         billLogs.forEach(l => { if (l.metaId === id && !l.billId) { l.billId = billId; l.billCode = bill.code; } });
         pushLog({ metaId: id, code: metaLabel(m), action: '加入结算单', operator: '财务-陈静', time, billId, billCode: bill.code });
@@ -2542,7 +2524,7 @@
     function openDeleteDetailMetasModal(billId) {
       buildData();
       const bill = BILL_BY_ID.get(billId);
-      if (!bill || bill.status !== '待结算') return;
+      if (!bill || (bill.status !== '待核算' && bill.status !== '已核算待结算')) return;
       const ids = [...selectedDetailMetaIds].filter(id => bill.items.some(m => m.id === id));
       if (!ids.length) { showToast('请先选择元数据'); return; }
       const metas = bill.items.filter(m => ids.includes(m.id));
@@ -2562,7 +2544,7 @@
       if (!form) return;
       buildData();
       const bill = BILL_BY_ID.get(billId);
-      if (!bill || bill.status !== '待结算') { closeModal(); return; }
+      if (!bill || (bill.status !== '待核算' && bill.status !== '已核算待结算')) { closeModal(); return; }
       const ids = [...selectedDetailMetaIds].filter(id => bill.items.some(m => m.id === id));
       if (!ids.length) { closeModal(); return; }
       const time = nowDateTime();
@@ -2589,7 +2571,7 @@
     function deleteBillConfirm(billId) {
       buildData();
       const bill = BILL_BY_ID.get(billId);
-      if (!bill || bill.status !== '待结算') return;
+      if (!bill || (bill.status !== '待核算' && bill.status !== '已核算待结算')) return;
       const labels = bill.items.map(m => `${m.dramaName}（${m.start.slice(0, 7)}）`).join('、');
       document.getElementById('modal-root').innerHTML = `<div class="modal-mask" onclick="if(event.target===this)closeModal()"><div class="modal modal-small" role="dialog" aria-modal="true" aria-label="删除结算单">
         <div class="modal-head"><div class="modal-title">删除结算单</div><button class="modal-close" onclick="closeModal()">×</button></div>
@@ -2606,7 +2588,7 @@
       if (!form) return;
       buildData();
       const bill = BILL_BY_ID.get(billId);
-      if (!bill || bill.status !== '待结算') { closeModal(); return; }
+      if (!bill || (bill.status !== '待核算' && bill.status !== '已核算待结算')) { closeModal(); return; }
       const time = nowDateTime();
       const items = bill.items.slice();
       items.forEach(m => applyDeleteMetaStatus(m, form.status, form.reason, billId, bill.code, time));
@@ -2938,7 +2920,7 @@
 
     // ===== 对外：结算单列表 =====
     function extAllowedBill(bill) {
-      return bill.partner === EXT_PARTNER && (bill.status === '待结算' || bill.status === '已结算');
+      return bill.partner === EXT_PARTNER && (bill.status === '已核算待结算' || bill.status === '已结算');
     }
     function extBills() {
       buildData();
@@ -2984,7 +2966,7 @@
       if (!area) return;
       area.style.display = 'block';
       const count = extSelectedBillIds.size;
-      const buttons = extBillListTab === '待结算'
+      const buttons = extBillListTab === '已核算待结算'
         ? `<button class="btn btn-small" onclick="extDownloadPreBills()">下载预结单</button><button class="btn btn-small" onclick="demoImportBillDocs('external')">上传结算单&amp;发票</button><button class="btn btn-small btn-primary" onclick="extDownloadDocs()">下载结算单&amp;发票</button>`
         : `<button class="btn btn-small" onclick="extDownloadPreBills()">下载预结单</button><button class="btn btn-small btn-primary" onclick="extDownloadDocs()">下载结算单&amp;发票</button>`;
       area.innerHTML = `<div class="batch-actions">${buttons}</div>${count ? `<div class="batch-hint">已选择 ${count} 张结算单</div>` : ''}`;
@@ -3013,7 +2995,7 @@
       document.getElementById('main').innerHTML = `
         <div class="page-heading"><h1 class="page-title">结算单列表</h1></div>
         <div class="tabs status-tabs">
-          ${BILL_STATUSES.map(st => `<button class="tab-item ${extBillListTab === st ? 'active' : ''}" onclick="switchExtBillTab('${st}')">${st}</button>`).join('')}
+          ${['已核算待结算', '已结算'].map(st => `<button class="tab-item ${extBillListTab === st ? 'active' : ''}" onclick="switchExtBillTab('${st}')">${st}</button>`).join('')}
         </div>
         <div class="card filter-card">
           <div class="filter-row">
@@ -3185,7 +3167,7 @@
                 <span class="picker-caret">▾</span><div class="picker-menu"></div>
               </div>
             </div>
-            <div class="field"><label>结算状态</label><select id="filter-status" class="select"><option value="">全部结算状态</option>${[...META_STATUSES, '已结算'].map(v => `<option ${listFilters.status === v ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+            <div class="field"><label>结算状态</label><select id="filter-status" class="select"><option value="">全部结算状态</option>${SCRIPT_STATUSES.map(v => `<option ${listFilters.status === v ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
             <div class="filter-actions"><button class="btn btn-primary" onclick="applyFilters()">查询</button><button class="btn" onclick="resetFilters()">重置</button></div>
           </div>
         </div>
@@ -3237,6 +3219,35 @@
     function toggleExportMenu(event) {
       event.stopPropagation();
       document.getElementById('export-menu')?.classList.toggle('open');
+    }
+
+    // ===== 数据导出（结算单维度） =====
+    function openExportBillList() {
+      const rows = currentBills.slice();
+      const preview = rows.slice(0, 50);
+      document.getElementById('modal-root').innerHTML = `<div class="modal-mask" onclick="if(event.target===this)closeModal()"><div class="modal" style="width:min(1560px,96vw)" role="dialog" aria-modal="true" aria-label="结算单导出">
+        <div class="modal-head"><div class="modal-title">结算单导出</div><button class="modal-close" onclick="closeModal()">×</button></div>
+        <div class="modal-body">
+          <div class="export-hint">导出当前列表中筛选的所有结算单汇总数据。导出表单样式为：</div>
+          <div class="export-scroll"><table>
+            <thead><tr>
+              <th>收款主体</th><th>主体ID</th><th>结算单ID</th><th>结算单结算时间</th><th>合作商名称</th><th>合作商ID</th><th>结算方主体</th><th>结算方式</th><th>结算币种</th>
+              <th>发票类型</th><th>开票税率</th><th>开票内容</th><th>结算状态</th><th>元数据数</th>
+              <th class="num">实际分成金额(美元)</th><th class="num">实际分成金额(按结算币种)</th><th class="num">汇率</th><th>预结单生成时间</th><th>结算单&amp;发票上传时间</th>
+            </tr></thead>
+            <tbody>${preview.map(b => `<tr>
+              <td>${b.entity}</td><td>${b.entityId}</td><td>${b.code}</td><td>${b.label}</td>
+              <td>${b.partner}</td><td>${b.partnerId}</td><td>${b.signingEntity}</td><td>${b.settleType}</td><td>${b.currency}</td>
+              <td>${b.invoiceType}</td><td>${b.taxRate}%</td><td>${b.invoiceContent}</td><td>${b.status}</td><td>${b.items.length}</td>
+              <td class="num">${money(b.amountUSD)}</td><td class="num">${billFmt(b, b.amount)}</td><td class="num">${b.currency === '人民币' ? b.fxRate.toFixed(4) : ''}</td>
+              <td>${b.generatedAt}</td><td>${b.uploadedAt || '—'}</td>
+            </tr>`).join('')}</tbody>
+          </table></div>
+          <div class="export-count">共 ${rows.length} 条，演示仅展示前 ${preview.length} 条</div>
+        </div>
+        <div class="modal-foot"><button class="btn" onclick="closeModal()">关闭</button><button class="btn btn-primary" onclick="showToast('演示环境，导出功能未接入')">导出</button></div>
+      </div></div>`;
+      document.body.style.overflow = 'hidden';
     }
 
     // ===== 数据导出（元数据维度） =====
