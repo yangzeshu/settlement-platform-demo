@@ -353,9 +353,10 @@
     .script-cell-simple .script-name { display: inline-block; margin-bottom: 5px; white-space: normal; }
     .entity-name { text-align: left; font-size: 12px; line-height: 1.55; color: var(--text-2); word-break: break-word; }
     .signing-entity { display: block; color: var(--text-2); font-size: 12px; line-height: 1.5; word-break: break-word; }
-    .guarantee-cell { white-space: nowrap; }
+    .guarantee-cell { white-space: nowrap; text-align: center; }
     .guarantee-cell .tag { margin-bottom: 4px; }
     .guarantee-cell .guarantee-view { display: block; margin: 5px auto 0; }
+    .guarantee-cell .fx-line { text-align: center; }
     .deduct-text { font-size: 13px; color: var(--text-2); }
     .rules-cell { text-align: left; white-space: normal; }
     .channel-rules { display: flex; flex-direction: column; gap: 6px; }
@@ -614,13 +615,14 @@
     .statement-wrap { background: #f2f3f5; padding: 18px; border-radius: 8px; max-height: 66vh; overflow: auto; }
     #statement-preview { scroll-margin-top: 72px; }
     .statement-inline { margin: 0 20px 20px; padding: 18px; background: #f2f3f5; border-radius: 8px; overflow: auto; }
-    .statement-page { width: 794px; margin: 0 auto 18px; padding: 34px 32px 30px; background: #fff; color: #111; font-family: "SimSun", "Songti SC", serif; font-size: 12px; line-height: 1.6; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+    .statement-page { width: 1020px; margin: 0 auto 18px; padding: 34px 32px 30px; background: #fff; color: #111; font-family: "SimSun", "Songti SC", serif; font-size: 12px; line-height: 1.6; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
     .statement-page:last-child { margin-bottom: 0; }
     .stmt-no { font-size: 12px; letter-spacing: .5px; }
     .stmt-period { margin: 12px 0 0; text-align: center; font-size: 13px; }
     .stmt-title { margin: 6px 0 14px; text-align: center; font-size: 22px; font-weight: 700; letter-spacing: 4px; }
     .stmt-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
     .stmt-table th, .stmt-table td { border: 1px solid #333; padding: 6px 8px; font-size: 12px; vertical-align: middle; word-break: break-all; white-space: normal; }
+    .stmt-table th { white-space: nowrap; }
     .stmt-label { background: #f4f4f4; text-align: center; }
     .stmt-center { text-align: center; }
     .stmt-section { margin: 14px 0 0; padding: 4px 0; text-align: center; border: 1px solid #333; border-bottom: 0; font-weight: 600; letter-spacing: 2px; }
@@ -822,9 +824,9 @@
     let toastTimer;
 
     const CONTRACTS = {
-      C1: { contractName: '主体A短剧授权入驻合同', contractCode: 'HW-20261127-1140XL', cooperation: '剧本', guaranteeType: '共用保底', guarantee: 4500000, deduct: true, sharedGroup: 'BG-2026-001', strategyName: '60%算力补贴+5000元/部（热力值分账6%，非投放社媒利润30%）', channel: 'APP、TT小程序、H5', ratio: 0.06 },
+      C1: { contractName: '主体A短剧授权入驻合同', contractCode: 'HW-20261127-1140XL', cooperation: '剧本', guaranteeType: '共用保底', guarantee: 640000, deduct: true, sharedGroup: 'BG-2026-001', strategyName: '60%算力补贴+5000元/部（热力值分账6%，非投放社媒利润30%）', channel: 'APP、TT小程序、H5', ratio: 0.06 },
       C2: { contractName: '主体A漫剧承制合作合同', contractCode: 'HW-20261008-0522XL', cooperation: '承制剧', guaranteeType: '无保底', guarantee: 0, deduct: false, sharedGroup: '', strategyName: '0补贴（热力值分账17%，非投放社媒利润50%）', channel: 'APP、TT小程序、H5', ratio: 0.17 },
-      C3: { contractName: '主体B短剧授权入驻合同', contractCode: 'HW-20261105-0387MT', cooperation: '成品剧', guaranteeType: '共用保底', guarantee: 8000000, deduct: true, sharedGroup: 'BG-2026-002', strategyName: '20%算力补贴+120元/分钟，据实结算（热力值分账6%，非投放社媒利润30%）', channel: 'APP、TT小程序、H5', ratio: 0.06 },
+      C3: { contractName: '主体B短剧授权入驻合同', contractCode: 'HW-20261105-0387MT', cooperation: '成品剧', guaranteeType: '共用保底', guarantee: 1140000, deduct: true, sharedGroup: 'BG-2026-002', strategyName: '20%算力补贴+120元/分钟，据实结算（热力值分账6%，非投放社媒利润30%）', channel: 'APP、TT小程序、H5', ratio: 0.06 },
       C4: { contractName: '主体C短剧授权入驻合同', contractCode: 'HW-20260918-0761LJ', cooperation: '剧本', guaranteeType: '共用保底', guarantee: 3000000, deduct: true, sharedGroup: 'BG-2026-003', strategyName: '0补贴（热力值分账17%，非投放社媒利润50%）', channel: 'APP、TT小程序、H5', ratio: 0.17 },
       C5: { contractName: '主体D短剧承制合同', contractCode: 'HW-20260722-0913MQ', cooperation: '承制剧', guaranteeType: '独立保底', guarantee: 10000000, deduct: true, sharedGroup: '', strategyName: '60%算力补贴+1500元/部（热力值分账12%，非投放社媒利润30%）', channel: 'APP、TT小程序、H5', ratio: 0.12 },
       C6: { contractName: '主体D剧集授权合同', contractCode: 'HW-20260615-0274MQ', cooperation: '成品剧', guaranteeType: '无保底', guarantee: 0, deduct: false, sharedGroup: '', strategyName: '120元/分钟，据实结算（热力值分账6%，非投放社媒利润30%）', channel: 'APP、TT小程序、H5', ratio: 0.06 },
@@ -973,8 +975,13 @@
     function metaLabel(meta) { return meta.id; }
     function guaranteeUsdValue(meta) {
       if (meta.guaranteeType === '无保底' || !meta.guarantee) return '';
-      const usd = meta.currency === '人民币' ? Math.round(meta.guarantee / meta.fxRate) : meta.guarantee;
-      return money(usd);
+      return money(meta.guarantee);
+    }
+    function fxLine(currency, month, rate) {
+      return currency === '人民币' ? `<div class="fx-line">汇率 ${month}：${Number(rate).toFixed(4)}</div>` : '';
+    }
+    function fxWithHelp(currency, month, rate) {
+      return currency === '人民币' ? `<div class="fx-line">汇率 ${month}：${Number(rate).toFixed(4)} <span class="help" data-tip="人民币保底支付当月汇率" onmouseenter="showFloatTip(event, this)" onmousemove="moveFloatTip(event)" onmouseleave="hideFloatTip()">?</span></div>` : '';
     }
     function settlementStatusTag(status) {
       const cls = (status === '已结算' || status === '已结清') ? 'tag-green'
@@ -1062,18 +1069,20 @@
               const activeDays = daysBetween(active.start, active.end);
               const totalDays = daysBetween(range.start, range.end);
               const gross = Math.round(drama.base * wave * activeDays / totalDays);
-              let deduction = 0;
+              const grossUSD = Math.round(gross / fxRate);
+              const heat = Math.round(gross * 10 / contract.ratio);
+              let deductionUSD = 0;
               if (contract.deduct && contract.guarantee > 0 && contract.guaranteeType !== '无保底') {
                 const poolKey = contract.guaranteeType === '共用保底' ? `contract:${drama.contractId}` : `drama:${drama.id}`;
                 if (!guaranteePools.has(poolKey)) guaranteePools.set(poolKey, contract.guarantee);
                 const rest = guaranteePools.get(poolKey);
-                deduction = Math.min(rest, gross);
-                guaranteePools.set(poolKey, rest - deduction);
+                deductionUSD = Math.min(rest, grossUSD);
+                guaranteePools.set(poolKey, rest - deductionUSD);
               }
-              const preTax = gross - deduction;
+              const preTaxUSD = grossUSD - deductionUSD;
+              const preTax = Math.round(preTaxUSD * fxRate);
               const tax = Math.round(preTax * coef);
               const net = preTax - tax;
-              const heat = Math.round(gross * 10 / contract.ratio);
               const days = [];
               for (let d = 0; d < activeDays; d++) {
                 const dailyWave = 1 + .22 * Math.sin((d + di * 3 + 1) / 4.7);
@@ -1097,13 +1106,10 @@
                 guaranteeType: contract.guaranteeType, guarantee: contract.guarantee, deduct: contract.deduct,
                 strategyName: contract.strategyName, channel: contract.channel, ratio: contract.ratio,
                 heat, days,
-                gross, deduction, preTax, tax, net, amount: net,
-                grossUSD: Math.round(gross / fxRate), deductionUSD: Math.round(deduction / fxRate),
-                preTaxUSD: Math.round(preTax / fxRate), taxUSD: Math.round(tax / fxRate), netUSD: Math.round(net / fxRate),
+                grossUSD, deductionUSD, preTaxUSD, preTax, tax, net, amount: net,
                 fxRate, fxMonth,
                 // 供剧分成明细周期表复用的同口径别名
-                payableCNY: net, exchangeRate: fxRate, guaranteeDeduction: deduction,
-                grossBeforeGuarantee: gross, grossCNY: gross, preTaxCNY: preTax, taxCNY: tax,
+                payableCNY: net, exchangeRate: fxRate, guaranteeDeduction: deductionUSD,
                 statementTime: Date.parse(range.start + 'T00:00:00Z'),
                 status: '待核算', billId: null, billCode: '', billStatus: ''
               };
@@ -1272,12 +1278,12 @@
           start: first.start, end: first.end, label: first.label,
           fxMonth: first.fxMonth, fxRate: first.fxRate,
           generatedAt: state.generatedAt, uploadedAt: state.uploadedAt || null, status: state.status,
+          grossUSD: items.reduce((s, m) => s + m.grossUSD, 0),
+          deductionUSD: items.reduce((s, m) => s + m.deductionUSD, 0),
+          preTaxUSD: items.reduce((s, m) => s + m.preTaxUSD, 0),
           preTaxAmount: items.reduce((s, m) => s + m.preTax, 0),
           taxAmount: items.reduce((s, m) => s + m.tax, 0),
           amount: items.reduce((s, m) => s + m.net, 0),
-          preTaxUSD: items.reduce((s, m) => s + m.preTaxUSD, 0),
-          taxUSD: items.reduce((s, m) => s + m.taxUSD, 0),
-          amountUSD: items.reduce((s, m) => s + m.netUSD, 0),
           items
         };
         bills.push(bill);
@@ -1650,7 +1656,6 @@
     function metaRow(m, showBill, showIssue) {
       const billCell = showBill ? `<td>${m.billId ? `<div class="bill-status-cell"><button class="link-btn bill-id" onclick="go('#/bill/${encodeURIComponent(m.billId)}')">${m.billCode}</button>${settlementStatusTag(m.billStatus)}</div>` : '<span class="muted">—</span>'}</td>` : '';
       const issueCell = showIssue ? `<td class="cell-wrap">${issueReasonCell(m)}</td>` : '';
-      const fxCell = m.currency === '人民币' ? `<div>${m.fxRate.toFixed(4)}</div><div class="subtext">${m.fxMonth}</div>` : '';
       return `<tr>
         <td class="check-sticky"><input class="row-check meta-check" type="checkbox" data-id="${esc(m.id)}" aria-label="选择元数据" ${selectedMetaIds.has(m.id) ? 'checked' : ''} onchange="toggleMetaSelect('${esc(m.id)}',this.checked)"></td>
         <td class="sticky-meta-id"><span class="meta-id-text">${m.id}</span></td>
@@ -1669,18 +1674,16 @@
         <td>${m.invoiceContent}</td>
         <td class="cell-wrap"><div class="contract-cell"><div class="contract-name">${m.contractName}</div><div class="contract-code">${m.contractCode}</div></div></td>
         <td>${m.cooperation}</td>
-        <td>${m.guaranteeType}</td>
-        <td class="num">${guaranteeUsdValue(m) || '<span class="muted">—</span>'}</td>
+        <td class="guarantee-cell">${guaranteeCell(m)}</td>
         <td>${m.deduct ? '是' : '否'}</td>
         <td class="cell-wrap"><div class="strategy-cell"><div class="strategy-name">${m.strategyName}</div><div class="strategy-meta">${m.channel} · <strong class="rule-ratio">${percent(m.ratio)}</strong></div></div></td>
         <td class="num"><span class="heat-value">${formatHeat(m.heat)}</span></td>
         <td class="num"><span class="money">${money(m.grossUSD)}</span></td>
-        <td class="num">${m.deduction ? `<span class="money">${money(m.deductionUSD)}</span>` : '<span class="muted">—</span>'}</td>
+        <td class="num">${m.deductionUSD ? `<span class="money">${money(m.deductionUSD)}</span>` : '<span class="muted">—</span>'}</td>
         <td class="num"><span class="money">${money(m.preTaxUSD)}</span></td>
-        <td class="num"><span class="money">${money(m.taxUSD)}</span></td>
-        <td class="num"><span class="money strong">${money(m.netUSD)}</span></td>
+        <td class="num"><span class="money">${formatAmount(m, m.preTax)}</span>${fxLine(m.currency, m.fxMonth, m.fxRate)}</td>
+        <td class="num"><span class="money">${formatAmount(m, m.tax)}</span></td>
         <td class="num"><span class="money strong">${formatAmount(m, m.net)}</span></td>
-        <td class="num">${fxCell}</td>
       </tr>`;
     }
 
@@ -1716,7 +1719,7 @@
       const widths = [36, 172, 96];
       if (showBillCol) widths.push(140);
       if (showIssueCol) widths.push(190);
-      widths.push(108, 122, 176, 122, 122, 66, 64, 108, 68, 86, 196, 64, 72, 104, 78, 244, 112, 126, 104, 126, 108, 118, 136, 92);
+      widths.push(108, 122, 176, 122, 122, 66, 64, 108, 68, 86, 196, 64, 180, 78, 244, 112, 126, 130, 126, 140, 108, 136);
       const tableWidth = widths.reduce((s, w) => s + w, 0);
       const billTh = showBillCol ? '<th>结算单</th>' : '';
       const issueTh = showIssueCol ? '<th>问题原因</th>' : '';
@@ -1799,18 +1802,16 @@
               <th>开票内容</th>
               <th>关联合同</th>
               <th>合作类型</th>
-              <th>保底规则</th>
-              <th class="num">保底金额<span class="th-note">美元</span></th>
+              <th style="text-align:center">保底规则</th>
               <th>是否扣减保底</th>
               <th>分成策略</th>
               <th class="num">热度值<span class="th-note">结算时间内总和</span></th>
-              <th class="num">本期应分成金额<span class="th-note">美元</span></th>
-              <th class="num">扣减保底<span class="th-note">美元</span></th>
-              <th class="num">分成金额（税前）<span class="th-note">美元</span></th>
-              <th class="num">应减税额<span class="th-note">美元</span></th>
-              <th class="num">实际分成金额<span class="th-note">美元</span></th>
-              <th class="num">实际分成金额<span class="th-note">按结算币种</span></th>
-              <th class="num">汇率</th>
+              <th class="num">本期分成金额<span class="th-note">美元</span></th>
+              <th class="num">本期应抵扣保底<span class="th-note">美元</span></th>
+              <th class="num">抵扣保底后分成<span class="th-note">美元</span></th>
+              <th class="num">抵扣保底后分成<span class="th-note">结算币种</span></th>
+              <th class="num">扣除税金<span class="th-note">结算币种</span></th>
+              <th class="num">实际应付金额<span class="th-note">结算币种</span></th>
             </tr></thead>
             <tbody>${filtered.map(m => metaRow(m, showBillCol, showIssueCol)).join('') || `<tr><td colspan="${widths.length}"><div class="empty">暂无数据</div></td></tr>`}</tbody>
           </table></div>
@@ -1873,7 +1874,7 @@
       } else if (metaTab === '问题数据') {
         buttons = `<button class="btn btn-small btn-primary" onclick="metaBatchGenerateBills()">生成结算单</button><button class="btn btn-small" onclick="metaBatchSetStatus('待核算')">标记待核算</button>`;
       }
-      buttons += `<span class="export-wrap"><button class="btn btn-small btn-primary" onclick="toggleExportMenu(event)">数据导出 ▾</button><div class="export-menu" id="export-menu"><button onclick="openExportBill()">短剧结算单导出</button><button onclick="openExportDaily()">短剧明细导出</button></div></span><button class="btn btn-small" onclick="openMetaOperationLogs()">操作记录</button>`;
+      buttons += `<span class="export-wrap"><button class="btn btn-small btn-primary" onclick="toggleExportMenu(event)">数据导出 ▾</button><div class="export-menu" id="export-menu"><button onclick="openExportBill()">结算元数据导出</button><button onclick="openExportDaily()">短剧明细导出</button></div></span><button class="btn btn-small" onclick="openMetaOperationLogs()">操作记录</button>`;
       const count = selectedMetaIds.size;
       area.style.display = 'block';
       area.innerHTML = `<div class="batch-actions">${buttons}</div>${count ? `<div class="batch-hint">已选择 ${count} 条元数据</div>` : ''}`;
@@ -1980,10 +1981,10 @@
         <div class="card list-card">
           <div id="bill-batch-area" class="batch-area"></div>
           <div class="table-wrap"><table class="list-table bill-list-table" style="min-width:1700px">
-            <colgroup>${[36, 104, 108, 190, 122, 130, 108, 70, 66, 64, 76, 112, 156, 140, 152, 66].map(w => `<col style="width:${w}px">`).join('')}</colgroup>
+            <colgroup>${[36, 104, 108, 190, 122, 130, 108, 70, 66, 64, 76, 156, 140, 152, 66].map(w => `<col style="width:${w}px">`).join('')}</colgroup>
             <thead><tr>
               <th class="check-sticky"><input class="row-check" id="bill-select-all" type="checkbox" aria-label="全选" onchange="toggleBillSelectAll(this.checked)"></th>
-              <th class="bill-col bill-id-col">结算单ID</th><th>结算时间</th><th>收款主体</th><th>合作商</th><th>结算方主体</th><th>发票类型</th><th>开票税率</th><th>结算方式</th><th>结算币种</th><th>元数据数</th><th class="num">实际分成金额<span class="th-note">美元</span></th><th class="num">实际分成金额<span class="th-note">按结算币种</span></th><th>预结单生成时间</th><th>结算单&amp;发票上传时间</th><th class="op-sticky">操作</th>
+              <th class="bill-col bill-id-col">结算单ID</th><th>结算时间</th><th>收款主体</th><th>合作商</th><th>结算方主体</th><th>发票类型</th><th>开票税率</th><th>结算方式</th><th>结算币种</th><th>元数据数</th><th class="num">实际应付金额<span class="th-note">结算币种</span></th><th>预结单生成时间</th><th>结算单&amp;发票上传时间</th><th class="op-sticky">操作</th>
             </tr></thead>
             <tbody>${filtered.map(b => `<tr>
               <td class="check-sticky"><input class="row-check bill-check" type="checkbox" data-id="${esc(b.id)}" aria-label="选择结算单" ${selectedBillIds.has(b.id) ? 'checked' : ''} onchange="toggleBillSelect('${esc(b.id)}',this.checked)"></td>
@@ -1997,12 +1998,11 @@
               <td><span class="settlement-label">${b.settleType}</span></td>
               <td><span class="settlement-currency">${b.currency}</span></td>
               <td>${b.items.length}</td>
-              <td class="num"><span class="money">${money(b.amountUSD)}</span></td>
               <td class="num">${b.currency === '人民币' ? `<span class="money strong">${cny(b.amount)}</span><div class="fx-line">汇率 ${b.fxMonth}：${b.fxRate.toFixed(4)}</div>` : `<span class="money strong">${money(b.amount)}</span>`}</td>
               <td><span class="recent-cycle">${b.generatedAt}</span><button class="link-btn gen-download" onclick="previewPreBill('${esc(b.id)}')">下载预结单</button></td>
               <td><span class="recent-cycle">${b.uploadedAt || '—'}</span>${b.uploadedAt ? `<button class="link-btn gen-download" onclick="downloadDocsById('${esc(b.id)}')">下载结算单&amp;发票</button>` : (b.status === '已核算待结算' ? `<button class="link-btn gen-download" onclick="uploadBillDocs('${esc(b.id)}')">上传结算单&amp;发票</button>` : '')}</td>
               <td class="op-sticky"><button class="btn btn-small" onclick="go('#/bill/${encodeURIComponent(b.id)}')">详情</button></td>
-            </tr>`).join('') || `<tr><td colspan="16"><div class="empty">暂无数据</div></td></tr>`}</tbody>
+            </tr>`).join('') || `<tr><td colspan="15"><div class="empty">暂无数据</div></td></tr>`}</tbody>
           </table></div>
         </div>`;
       syncBillBatchUI();
@@ -2365,11 +2365,12 @@
       const fmt = cents => billFmt(bill, cents);
       const payee = PAYEE_BANK[bill.entity] || { contact: '—', phone: '—', address: '—', bank: '—', account: '—' };
       const localNote = bill.currency === '人民币' ? '已按当期汇率折算' : 'USD';
+      const showCnyCol = bill.currency === '人民币';
       const checkCol = editable ? '<col style="width:36px">' : '';
       const metaCol = '<col style="width:184px"><col style="width:96px">';
-      const internalCols = '<col style="width:116px"><col style="width:90px"><col style="width:176px"><col style="width:88px"><col style="width:84px"><col style="width:62px"><col style="width:118px"><col style="width:102px"><col style="width:84px"><col style="width:128px"><col style="width:82px"><col style="width:96px"><col style="width:66px">';
-      const extCols = '<col style="width:110px"><col style="width:84px"><col style="width:156px"><col style="width:64px"><col style="width:72px"><col style="width:100px"><col style="width:80px"><col style="width:112px"><col style="width:80px"><col style="width:96px"><col style="width:66px">';
-      const tableMin = isExt ? 1104 : (editable ? 1608 : 1572);
+      const internalCols = '<col style="width:116px"><col style="width:90px"><col style="width:176px"><col style="width:88px"><col style="width:180px"><col style="width:62px"><col style="width:118px"><col style="width:104px"><col style="width:110px"><col style="width:116px">' + (showCnyCol ? '<col style="width:130px">' : '') + '<col style="width:96px"><col style="width:102px"><col style="width:66px">';
+      const extCols = '<col style="width:110px"><col style="width:84px"><col style="width:156px"><col style="width:64px"><col style="width:72px"><col style="width:100px"><col style="width:100px"><col style="width:112px">' + (showCnyCol ? '<col style="width:120px">' : '') + '<col style="width:84px"><col style="width:100px"><col style="width:66px">';
+      const tableMin = isExt ? (showCnyCol ? 1260 : 1140) : (editable ? (showCnyCol ? 1780 : 1650) : (showCnyCol ? 1740 : 1610));
       const checkTh = editable ? '<th class="detail-check-col detail-check-sticky"><input class="row-check" id="detail-meta-select-all" type="checkbox" aria-label="全选元数据" onchange="toggleDetailMetaSelectAll(this.checked)"></th>' : '';
       document.getElementById('main').innerHTML = `
         <div class="page-heading detail-heading">
@@ -2377,11 +2378,10 @@
           <div class="heading-actions">${isExt ? '' : `<button class="btn" onclick="openOperationLogs('${esc(bill.id)}')">操作记录</button>`}<button class="btn" onclick="go('${backHash}')">返回列表</button></div>
         </div>
         <div class="card overview-card">
-          <div class="detail-amount-row ${isExt ? 'amount-row-3' : 'amount-row-4'}">
-            <div class="detail-amount-item"><div class="detail-amount-label">分成金额（税前）</div><div class="detail-amount-value">${fmt(bill.preTaxAmount)}<span class="amount-unit">${localNote}</span></div></div>
-            <div class="detail-amount-item"><div class="detail-amount-label">应减税额（${bill.taxRate}%）</div><div class="detail-amount-value">${fmt(bill.taxAmount)}<span class="amount-unit">${localNote}</span></div></div>
-            ${isExt ? '' : `<div class="detail-amount-item"><div class="detail-amount-label">实际分成金额（美元）</div><div class="detail-amount-value">${money(bill.amountUSD)}</div></div>`}
-            <div class="detail-amount-item"><div class="detail-amount-label">实际分成金额（按结算币种）</div><div class="detail-amount-value">${fmt(bill.amount)}<span class="amount-unit">${localNote}</span></div></div>
+          <div class="detail-amount-row amount-row-3">
+            <div class="detail-amount-item"><div class="detail-amount-label">抵扣保底后分成（${bill.currency}）</div><div class="detail-amount-value">${fmt(bill.preTaxAmount)}<span class="amount-unit">${localNote}</span></div></div>
+            <div class="detail-amount-item"><div class="detail-amount-label">扣除税金（${bill.currency}）</div><div class="detail-amount-value">${fmt(bill.taxAmount)}<span class="amount-unit">${localNote}</span></div></div>
+            <div class="detail-amount-item"><div class="detail-amount-label">实际应付金额（${bill.currency}）</div><div class="detail-amount-value">${fmt(bill.amount)}<span class="amount-unit">${localNote}</span></div></div>
           </div>
         </div>
         <div class="card doc-card">
@@ -2434,14 +2434,53 @@
               ${checkTh}
               ${isExt ? '' : '<th class="sticky-l0">元数据ID</th>'}
               <th class="${isExt ? 'sticky-l0' : 'sticky-l1'}">剧本信息</th>
-              <th>结算时间</th><th class="num">热度值<span class="th-note">结算时间内总和</span></th><th>关联合同</th><th>合作类型</th>${isExt ? '<th class="num">分成比例</th>' : '<th>保底规则</th><th>是否扣减保底</th><th>分成策略</th>'}
-              <th class="num">本期应分成金额<span class="th-note">美元</span></th><th class="num">扣减保底<span class="th-note">美元</span></th>
-              <th class="num">分成金额（税前）<span class="th-note">美元</span></th><th class="num">应减税额<span class="th-note">美元</span></th><th class="num">实际分成金额<span class="th-note">美元</span></th>
+              <th>结算时间</th><th class="num">热度值<span class="th-note">结算时间内总和</span></th><th>关联合同</th><th>合作类型</th>${isExt ? '<th class="num">分成比例</th>' : '<th style="text-align:center">保底规则</th><th>是否扣减保底</th><th>分成策略</th>'}
+              <th class="num">本期分成金额<span class="th-note">美元</span></th><th class="num">本期应抵扣保底<span class="th-note">美元</span></th>
+              <th class="num">抵扣保底后分成<span class="th-note">美元</span></th>${showCnyCol ? `<th class="num">抵扣保底后分成<span class="th-note">${bill.currency}</span></th>` : ''}<th class="num">扣除税金<span class="th-note">${bill.currency}</span></th><th class="num">实际应付金额<span class="th-note">${bill.currency}</span></th>
               <th class="op-sticky">操作</th>
             </tr></thead>
-            <tbody>${bill.items.map(item => {
-              const sc = item.drama;
-              return `<tr>
+            <tbody>${(() => {
+              if (isExt) {
+                const groups = [];
+                const gmap = new Map();
+                bill.items.forEach(item => {
+                  const key = item.drama.contractId;
+                  if (!gmap.has(key)) { const g = []; gmap.set(key, g); groups.push(g); }
+                  gmap.get(key).push(item);
+                });
+                return groups.map(list => {
+                  const n = list.length;
+                  const sum = f => list.reduce((s, m) => s + f(m), 0);
+                  const dedSum = sum(m => m.deductionUSD);
+                  const preUSum = sum(m => m.preTaxUSD);
+                  const preSum = sum(m => m.preTax);
+                  const taxSum = sum(m => m.tax);
+                  const netSum = sum(m => m.net);
+                  const firstSc = list[0].drama;
+                  const isShared = firstSc.guaranteeType === '共用保底';
+                  return list.map((item, i) => {
+                    const sc = item.drama;
+                    const head = `<td class="sticky-l0"><div class="script-cell-simple"><span class="script-name">${sc.name}</span><div class="script-id">${sc.id}</div></div></td>
+                <td class="settle-time-cell"><div>${item.settleStart}</div><div>至 ${item.settleEnd}</div></td>
+                <td class="num"><span class="heat-value">${formatHeat(item.heat)}</span></td>
+                <td class="contract-cell"><div class="contract-name" title="${esc(sc.contractName)}">${sc.contractName}</div><div class="contract-code">${sc.contractCode}</div></td>
+                <td><span class="coop-mode">${sc.cooperation}</span></td>
+                <td class="num"><strong class="rule-ratio">${percent(sc.rules[0].ratio)}</strong></td>
+                <td class="num"><span class="money">${money(item.grossUSD)}</span></td>`;
+                    if (i !== 0) return `<tr>${head}<td class="op-sticky"><button class="btn btn-small" onclick="go('#/ext-script/${sc.demoId}')">详情</button></td></tr>`;
+                    const tail = `<td class="num" rowspan="${n}">${dedSum ? `<span class="money">${money(dedSum)}</span>` : '<span class="muted">—</span>'}${isShared ? `<button class="link-btn deduction-more" onclick="openBillSharedUsage('${esc(bill.id)}','${esc(firstSc.id)}')">查看</button>` : ''}</td>
+                <td class="num" rowspan="${n}"><span class="money">${money(preUSum)}</span></td>
+                ${showCnyCol ? `<td class="num" rowspan="${n}"><span class="money">${fmt(preSum)}</span>${fxLine(bill.currency, bill.fxMonth, bill.fxRate)}</td>` : ''}
+                <td class="num" rowspan="${n}"><span class="money">${fmt(taxSum)}</span></td>
+                <td class="num" rowspan="${n}"><span class="money strong">${fmt(netSum)}</span></td>
+                <td class="op-sticky" rowspan="${n}"><button class="btn btn-small" onclick="go('#/ext-script/${firstSc.demoId}')">详情</button></td>`;
+                    return `<tr>${head}${tail}</tr>`;
+                  }).join('');
+                }).join('');
+              }
+              return bill.items.map(item => {
+                const sc = item.drama;
+                return `<tr>
                 ${editable ? `<td class="detail-check-col detail-check-sticky"><input class="row-check detail-meta-check" type="checkbox" data-id="${esc(item.id)}" aria-label="选择元数据" ${selectedDetailMetaIds.has(item.id) ? 'checked' : ''} onchange="toggleDetailMetaSelect('${esc(item.id)}',this.checked)"></td>` : ''}
                 ${isExt ? '' : `<td class="sticky-l0"><span class="meta-id-text">${item.id}</span></td>`}
                 <td class="${isExt ? 'sticky-l0' : 'sticky-l1'}"><div class="script-cell-simple"><span class="script-name">${sc.name}</span><div class="script-id">${sc.id}</div></div></td>
@@ -2449,15 +2488,17 @@
                 <td class="num"><span class="heat-value">${formatHeat(item.heat)}</span></td>
                 <td class="contract-cell"><div class="contract-name" title="${esc(sc.contractName)}">${sc.contractName}</div><div class="contract-code">${sc.contractCode}</div></td>
                 <td><span class="coop-mode">${sc.cooperation}</span></td>
-                ${isExt ? `<td class="num"><strong class="rule-ratio">${percent(sc.rules[0].ratio)}</strong></td>` : `<td class="guarantee-cell">${guaranteeCell(sc)}</td><td><span class="deduct-text">${sc.deduct ? '是' : '否'}</span></td><td class="strategy-col">${strategyCell(sc, true)}</td>`}
+                ${isExt ? `<td class="num"><strong class="rule-ratio">${percent(sc.rules[0].ratio)}</strong></td>` : `<td class="guarantee-cell">${guaranteeCell({ ...sc, currency: item.currency, fxRate: item.fxRate, fxMonth: item.fxMonth, deductionUSD: item.deductionUSD })}</td><td><span class="deduct-text">${sc.deduct ? '是' : '否'}</span></td><td class="strategy-col">${strategyCell(sc, true)}</td>`}
                 <td class="num"><span class="money">${money(item.grossUSD)}</span></td>
-                <td class="num">${item.deduction ? `<span class="money">${money(item.deductionUSD)}</span>` : '<span class="muted">—</span>'}${sc.guaranteeType === '共用保底' ? `<button class="link-btn deduction-more" onclick="openBillSharedUsage('${esc(bill.id)}','${esc(sc.id)}')">查看</button>` : ''}</td>
+                <td class="num">${item.deductionUSD ? `<span class="money">${money(item.deductionUSD)}</span>` : '<span class="muted">—</span>'}${sc.guaranteeType === '共用保底' ? `<button class="link-btn deduction-more" onclick="openBillSharedUsage('${esc(bill.id)}','${esc(sc.id)}')">查看</button>` : ''}</td>
                 <td class="num"><span class="money">${money(item.preTaxUSD)}</span></td>
-                <td class="num"><span class="money">${money(item.taxUSD)}</span></td>
-                <td class="num"><span class="money strong">${money(item.netUSD)}</span></td>
+                ${showCnyCol ? `<td class="num"><span class="money">${fmt(item.preTax)}</span>${fxLine(bill.currency, bill.fxMonth, bill.fxRate)}</td>` : ''}
+                <td class="num"><span class="money">${fmt(item.tax)}</span></td>
+                <td class="num"><span class="money strong">${fmt(item.net)}</span></td>
                 <td class="op-sticky"><button class="btn btn-small" onclick="go('${isExt ? '#/ext-script/' : '#/script/'}${sc.demoId}')">详情</button></td>
               </tr>`;
-            }).join('')}</tbody>
+              }).join('');
+            })()}</tbody>
           </table></div>
         </div>`;
     }
@@ -2467,22 +2508,24 @@
       const bill = BILL_BY_ID.get(billId);
       if (!bill || (bill.status !== '待核算' && bill.status !== '已核算待结算')) return;
       const candidates = METAS.filter(m => !m.billId && m.slotKey === bill.slotKey && (m.status === '待核算' || m.status === '问题数据'));
+      const showCnyCol = bill.currency === '人民币';
       const body = candidates.length ? `<div class="table-wrap"><table class="mini-table add-meta-table">
-        <colgroup><col style="width:40px"><col style="width:180px"><col style="width:150px"><col style="width:120px"><col style="width:120px"><col style="width:110px"><col style="width:130px"><col style="width:110px"><col style="width:120px"></colgroup>
-        <thead><tr><th><input class="row-check" type="checkbox" aria-label="全选" onchange="toggleAddMetaAll(this.checked)"></th><th>剧本信息</th><th>结算时间</th><th class="num">热度值</th><th class="num">本期应分成金额<span class="th-note">美元</span></th><th class="num">扣减保底<span class="th-note">美元</span></th><th class="num">分成金额（税前）<span class="th-note">美元</span></th><th class="num">应减税额<span class="th-note">美元</span></th><th class="num">实际分成金额<span class="th-note">美元</span></th></tr></thead>
+        <colgroup><col style="width:40px"><col style="width:170px"><col style="width:140px"><col style="width:110px"><col style="width:120px"><col style="width:130px"><col style="width:120px">${showCnyCol ? '<col style="width:140px">' : ''}<col style="width:110px"><col style="width:120px"></colgroup>
+        <thead><tr><th><input class="row-check" type="checkbox" aria-label="全选" onchange="toggleAddMetaAll(this.checked)"></th><th>剧本信息</th><th>结算时间</th><th class="num">热度值</th><th class="num">本期分成金额<span class="th-note">美元</span></th><th class="num">本期应抵扣保底<span class="th-note">美元</span></th><th class="num">抵扣保底后分成<span class="th-note">美元</span></th>${showCnyCol ? `<th class="num">抵扣保底后分成<span class="th-note">${bill.currency}</span></th>` : ''}<th class="num">扣除税金<span class="th-note">${bill.currency}</span></th><th class="num">实际应付金额<span class="th-note">${bill.currency}</span></th></tr></thead>
         <tbody>${candidates.map(m => `<tr>
           <td><input class="row-check add-meta-check" type="checkbox" data-id="${esc(m.id)}" aria-label="选择元数据"></td>
           <td><div class="script-cell-simple"><span class="script-name">${m.dramaName}</span><div class="script-id">${m.dramaId}</div></div></td>
           <td><div class="period-two"><div>${m.start}</div><div>至 ${m.end}</div></div></td>
           <td class="num"><span class="heat-value">${formatHeat(m.heat)}</span></td>
           <td class="num"><span class="money">${money(m.grossUSD)}</span></td>
-          <td class="num">${m.deduction ? money(m.deductionUSD) : '—'}</td>
+          <td class="num">${m.deductionUSD ? money(m.deductionUSD) : '—'}</td>
           <td class="num"><span class="money">${money(m.preTaxUSD)}</span></td>
-          <td class="num"><span class="money">${money(m.taxUSD)}</span></td>
-          <td class="num"><span class="money strong">${money(m.netUSD)}</span></td>
+          ${showCnyCol ? `<td class="num"><span class="money">${formatAmount(m, m.preTax)}</span>${fxLine(m.currency, m.fxMonth, m.fxRate)}</td>` : ''}
+          <td class="num"><span class="money">${formatAmount(m, m.tax)}</span></td>
+          <td class="num"><span class="money strong">${formatAmount(m, m.net)}</span></td>
         </tr>`).join('')}</tbody>
       </table></div>` : '<div class="empty">暂无可加入的元数据</div>';
-      document.getElementById('modal-root').innerHTML = `<div class="modal-mask" onclick="if(event.target===this)closeModal()"><div class="modal" style="width:min(1080px,96vw)" role="dialog" aria-modal="true" aria-label="加入元数据">
+      document.getElementById('modal-root').innerHTML = `<div class="modal-mask" onclick="if(event.target===this)closeModal()"><div class="modal" style="width:min(1280px,96vw)" role="dialog" aria-modal="true" aria-label="加入元数据">
         <div class="modal-head"><div class="modal-title">加入元数据</div><button class="modal-close" onclick="closeModal()">×</button></div>
         <div class="modal-body">
           <div class="export-hint">仅展示符合同一乙方主体、同一币种、同一发票、同一结算周期，且状态为【待核算】或【问题数据】、尚未加入结算单的元数据。</div>
@@ -2607,15 +2650,32 @@
       const payer = PAYER_INFO[bill.signingEntity] || { contact: '—', phone: '—', address: '—', bank: '—', account: '—' };
       const unit = bill.currency === '人民币' ? '元' : '美元';
       const moneyOf = cents => billFmt(bill, cents);
-      const rows = bill.items.map(item => `<tr>
-        <td class="stmt-center"><div>${item.settleStart}</div><div>至 ${item.settleEnd}</div></td>
-        <td class="stmt-center">${item.drama.name}</td>
-        <td class="stmt-center">${moneyOf(item.gross)}</td>
-        <td class="stmt-center">${item.deduction ? moneyOf(item.deduction) : '0.00'}</td>
-        <td class="stmt-center">${item.tax ? moneyOf(item.tax) : '0.00'}</td>
-        <td class="stmt-center">${moneyOf(item.amount)}</td>
-      </tr>`).join('');
-      const total = bill.items.reduce((sum, item) => sum + item.amount, 0);
+      const isCNYStmt = bill.currency === '人民币';
+      const rows = (() => {
+        const groups = [];
+        const gmap = new Map();
+        bill.items.forEach(item => {
+          const key = item.drama.contractId;
+          if (!gmap.has(key)) { const g = []; gmap.set(key, g); groups.push(g); }
+          gmap.get(key).push(item);
+        });
+        return groups.map(list => {
+          const n = list.length;
+          const sum = f => list.reduce((s, m) => s + f(m), 0);
+          const dedSum = sum(m => m.deductionUSD);
+          const preUSum = sum(m => m.preTaxUSD);
+          const preSum = sum(m => m.preTax);
+          const taxSum = sum(m => m.tax);
+          const netSum = sum(m => m.net);
+          return list.map((item, i) => {
+            const head = `<td class="stmt-center"><div>${item.settleStart}</div><div>至 ${item.settleEnd}</div></td><td class="stmt-center">${item.drama.name}</td><td class="stmt-center">${money(item.grossUSD)}</td>`;
+            if (i !== 0) return `<tr>${head}</tr>`;
+            const tail = `<td class="stmt-center" rowspan="${n}">${dedSum ? money(dedSum) : '0.00'}</td><td class="stmt-center" rowspan="${n}">${money(preUSum)}</td>${isCNYStmt ? `<td class="stmt-center" rowspan="${n}">${moneyOf(preSum)}<div style="margin-top:3px;font-size:10px;color:#888">汇率 ${bill.fxMonth}：${bill.fxRate.toFixed(4)}</div></td>` : ''}<td class="stmt-center" rowspan="${n}">${moneyOf(taxSum)}</td><td class="stmt-center" rowspan="${n}">${moneyOf(netSum)}</td>`;
+            return `<tr>${head}${tail}</tr>`;
+          }).join('');
+        }).join('');
+      })();
+      const total = bill.items.reduce((sum, item) => sum + item.net, 0);
       return `<div class="statement-page">
         <div class="stmt-no">编号：BQWB${bill.code}</div>
         <div class="stmt-period">结算时间：${bill.start} 至 ${bill.end}</div>
@@ -2629,13 +2689,14 @@
         </table>
         <div class="stmt-section">结算内容</div>
         <table class="stmt-table">
-          <colgroup><col style="width:114px"><col style="width:124px"><col style="width:112px"><col style="width:132px"><col style="width:98px"><col style="width:150px"></colgroup>
+          <colgroup><col style="width:120px"><col style="width:110px"><col style="width:120px"><col style="width:140px"><col style="width:120px">${isCNYStmt ? '<col style="width:140px">' : ''}<col style="width:100px"><col style="width:106px"></colgroup>
           <thead><tr>
-            <th class="stmt-center">结算时间</th><th class="stmt-center">短剧名称</th><th class="stmt-center">分成金额/${unit}</th>
-            <th class="stmt-center">当期应扣保底金额/${unit}</th><th class="stmt-center">应减税额/${unit}</th><th class="stmt-center">实际结算金额/${unit}</th>
+            <th class="stmt-center">结算时间</th><th class="stmt-center">短剧名称</th><th class="stmt-center">本期分成金额(美元)</th>
+            <th class="stmt-center">本期应抵扣保底(美元)</th><th class="stmt-center">抵扣保底后分成(美元)</th>${isCNYStmt ? `<th class="stmt-center">抵扣保底后分成(${bill.currency})</th>` : ''}
+            <th class="stmt-center">扣除税金(${bill.currency})</th><th class="stmt-center">实际应付金额(${bill.currency})</th>
           </tr></thead>
           <tbody>${rows}</tbody>
-          <tfoot><tr><td class="stmt-total-label" colspan="4">实际应付金额总计：</td><td class="stmt-center" colspan="2">${moneyOf(total)}</td></tr></tfoot>
+          <tfoot><tr><td class="stmt-total-label" colspan="${isCNYStmt ? 7 : 6}">实际应付金额总计（${bill.currency}）：</td><td class="stmt-center">${moneyOf(total)}</td></tr></tfoot>
         </table>
         <table class="stmt-table" style="border-top:0">
           <colgroup><col style="width:14%"><col style="width:17%"><col style="width:26%"><col style="width:12%"><col style="width:31%"></colgroup>
@@ -2653,7 +2714,7 @@
       </div>`;
     }
     function openPreBillPreview(bill) {
-      document.getElementById('modal-root').innerHTML = `<div class="modal-mask" onclick="if(event.target===this)closeModal()"><div class="modal" style="width:min(900px,94vw)" role="dialog" aria-modal="true" aria-label="预结单预览">
+      document.getElementById('modal-root').innerHTML = `<div class="modal-mask" onclick="if(event.target===this)closeModal()"><div class="modal" style="width:min(1100px,96vw)" role="dialog" aria-modal="true" aria-label="预结单预览">
         <div class="modal-head"><div class="modal-title">预结单预览</div><button class="modal-close" onclick="closeModal()">×</button></div>
         <div class="modal-body"><div class="statement-wrap">${statementPage(bill, 'pre')}</div></div>
         <div class="modal-foot"><button class="btn" onclick="closeModal()">关闭</button></div>
@@ -2683,7 +2744,7 @@
       </div>`;
     }
     function openDocsModal(bill) {
-      document.getElementById('modal-root').innerHTML = `<div class="modal-mask" onclick="if(event.target===this)closeModal()"><div class="modal" style="width:min(900px,94vw)" role="dialog" aria-modal="true" aria-label="结算单&发票">
+      document.getElementById('modal-root').innerHTML = `<div class="modal-mask" onclick="if(event.target===this)closeModal()"><div class="modal" style="width:min(1100px,96vw)" role="dialog" aria-modal="true" aria-label="结算单&发票">
         <div class="modal-head"><div class="modal-title">结算单&amp;发票</div><button class="modal-close" onclick="closeModal()">×</button></div>
         <div class="modal-body">
           <div class="doc-tabs">
@@ -2711,18 +2772,17 @@
       const curItem = curBill && curBill.items.find(i => i.drama.id === dramaId);
       if (!curItem) return;
       const contract = CONTRACTS[curItem.drama.contractId];
-      const toUSD = (meta, cents) => meta.currency === '人民币' ? Math.round(cents / meta.fxRate) : cents;
-      const usage = METAS.filter(m => m.drama.contractId === curItem.drama.contractId && m.deduction > 0);
+      const usage = METAS.filter(m => m.drama.contractId === curItem.drama.contractId && m.deductionUSD > 0);
       usage.sort((a, b) => (a.statementTime - b.statementTime) || (a.dramaId < b.dramaId ? -1 : a.dramaId > b.dramaId ? 1 : 0));
       document.getElementById('modal-root').innerHTML = `<div class="modal-mask" onclick="if(event.target===this)closeModal()"><div class="modal modal-medium" role="dialog" aria-modal="true" aria-label="共用保底使用明细">
         <div class="modal-head"><div class="modal-title">共用保底使用明细</div><button class="modal-close" onclick="closeModal()">×</button></div>
         <div class="modal-body">
-          <div class="guarantee-summary"><div class="guarantee-summary-label">共用保底金额</div><div class="guarantee-summary-value">${money(toUSD(curItem, contract.guarantee))}</div></div>
+          <div class="guarantee-summary"><div class="guarantee-summary-label">共用保底金额</div><div class="guarantee-summary-value">${money(contract.guarantee)}</div></div>
           <div class="modal-section-title">保底使用明细</div>
           <table class="mini-table"><thead><tr><th>结算时间</th><th>剧本编号</th><th>剧本名称</th><th style="text-align:right">占用保底</th></tr></thead><tbody>
             ${usage.map(m => {
               const isCurrent = m.id === curItem.id;
-              return `<tr class="${isCurrent ? 'usage-current' : ''}"><td>${m.label}</td><td>${m.dramaId}</td><td>${m.dramaName}</td><td style="text-align:right">${money(toUSD(m, m.deduction))}</td></tr>`;
+              return `<tr class="${isCurrent ? 'usage-current' : ''}"><td>${m.label}</td><td>${m.dramaId}</td><td>${m.dramaName}</td><td style="text-align:right">${money(m.deductionUSD)}</td></tr>`;
             }).join('') || '<tr><td colspan="4" class="muted">暂无占用记录</td></tr>'}
           </tbody></table>
         </div>
@@ -3014,7 +3074,7 @@
             <colgroup><col style="width:36px"><col style="width:100px"><col style="width:120px"><col style="width:168px"><col style="width:104px"><col style="width:112px"><col style="width:64px"><col style="width:64px"><col style="width:150px"><col style="width:80px"></colgroup>
             <thead><tr>
               <th class="check-sticky"><input class="row-check" id="ext-bill-select-all" type="checkbox" aria-label="全选" onchange="toggleExtBillSelectAll(this.checked)"></th>
-              <th class="bill-col bill-id-col">结算单ID</th><th class="bill-col bill-period-col">结算时间</th><th class="bill-col bill-entity-col">收款主体</th><th class="bill-status-col">结算状态</th><th>结算方主体</th><th>结算方式</th><th>结算币种</th><th class="num">实际分成金额<span class="th-note">按结算币种</span></th><th class="op-sticky">操作</th>
+              <th class="bill-col bill-id-col">结算单ID</th><th class="bill-col bill-period-col">结算时间</th><th class="bill-col bill-entity-col">收款主体</th><th class="bill-status-col">结算状态</th><th>结算方主体</th><th>结算方式</th><th>结算币种</th><th class="num">实际应付金额<span class="th-note">结算币种</span></th><th class="op-sticky">操作</th>
             </tr></thead>
             <tbody>${filtered.map(b => `<tr>
               <td class="check-sticky"><input class="row-check ext-bill-check" type="checkbox" data-id="${esc(b.id)}" aria-label="选择结算单" ${extSelectedBillIds.has(b.id) ? 'checked' : ''} onchange="toggleExtBillSelect('${esc(b.id)}',this.checked)"></td>
@@ -3052,12 +3112,20 @@
 
     // ===== 剧分成明细 =====
     function getScript(id) { return SCRIPTS.find(s => s.id === id); }
-    function guaranteeCell(script) {
-      if (script.guaranteeType === '共用保底') {
-        return `<span class="tag tag-blue">共用保底</span><div class="subtext">${formatAmount(script, script.guarantee)}</div><button class="link-btn guarantee-view" onclick="openSharedGuarantee('${script.id}')">查看</button>`;
+    function guaranteeCell(obj) {
+      const scriptId = obj.dramaId || obj.id;
+      const script = getScript(scriptId);
+      const isCny = obj.currency === '人民币';
+      const hasDeduction = script ? script.cycles.some(c => c.deductionUSD > 0) : !!obj.deductionUSD;
+      let fx = '';
+      if (isCny && hasDeduction && script && script.cycles.length) {
+        fx = fxWithHelp(obj.currency, script.cycles[0].start.slice(0, 7), script.cycles[0].exchangeRate);
       }
-      if (script.guaranteeType === '独立保底') {
-        return `<span class="tag tag-blue">独立保底</span><div class="subtext">${formatAmount(script, script.guarantee)}</div>`;
+      if (obj.guaranteeType === '共用保底') {
+        return `<span class="tag tag-blue">共用保底</span><div class="subtext">${money(obj.guarantee)}</div>${fx}<button class="link-btn guarantee-view" onclick="openSharedGuarantee('${scriptId}')">查看</button>`;
+      }
+      if (obj.guaranteeType === '独立保底') {
+        return `<span class="tag tag-blue">独立保底</span><div class="subtext">${money(obj.guarantee)}</div>${fx}`;
       }
       return '<span class="tag tag-gray">无保底</span>';
     }
@@ -3173,9 +3241,9 @@
         </div>
         <div class="card list-card">
           <div class="table-wrap"><table class="list-table" style="min-width:1970px">
-            <colgroup><col style="width:90px"><col style="width:150px"><col style="width:84px"><col style="width:116px"><col style="width:96px"><col style="width:110px"><col style="width:72px"><col style="width:190px"><col style="width:106px"><col style="width:76px"><col style="width:262px"><col style="width:66px"><col style="width:128px"><col style="width:180px"><col style="width:180px"><col style="width:64px"></colgroup>
+            <colgroup><col style="width:90px"><col style="width:150px"><col style="width:84px"><col style="width:116px"><col style="width:96px"><col style="width:110px"><col style="width:72px"><col style="width:190px"><col style="width:180px"><col style="width:76px"><col style="width:262px"><col style="width:66px"><col style="width:128px"><col style="width:180px"><col style="width:180px"><col style="width:64px"></colgroup>
             <thead><tr>
-              <th class="sticky-l0">剧本信息</th><th>分成时间</th><th>合作类型</th><th>合作商</th><th>收款主体</th><th>结算方主体</th><th>结算币种</th><th>关联合同</th><th>保底规则</th><th>是否扣减保底</th><th>分成策略</th><th>结算方式</th><th class="num">累计热度值</th>
+              <th class="sticky-l0">剧本信息</th><th>分成时间</th><th>合作类型</th><th>合作商</th><th>收款主体</th><th>结算方主体</th><th>结算币种</th><th>关联合同</th><th style="text-align:center">保底规则</th><th>是否扣减保底</th><th>分成策略</th><th>结算方式</th><th class="num">累计热度值</th>
               <th class="num"><span class="th-with-help">预估分成金额<span class="help" data-tip="尚未经过财务结算，仅供参考。" onmouseenter="showFloatTip(event, this)" onmousemove="moveFloatTip(event)" onmouseleave="hideFloatTip()">?</span></span><span class="th-note">按结算币种</span></th>
               <th class="num"><span class="th-with-help">已结算金额<span class="help" data-tip="已经完成结算付给客户的总金额。" onmouseenter="showFloatTip(event, this)" onmousemove="moveFloatTip(event)" onmouseleave="hideFloatTip()">?</span></span><span class="th-note">按结算币种</span></th>
               <th class="op-sticky">操作</th>
@@ -3233,13 +3301,13 @@
             <thead><tr>
               <th>收款主体</th><th>主体ID</th><th>结算单ID</th><th>结算单结算时间</th><th>合作商名称</th><th>合作商ID</th><th>结算方主体</th><th>结算方式</th><th>结算币种</th>
               <th>发票类型</th><th>开票税率</th><th>开票内容</th><th>结算状态</th><th>元数据数</th>
-              <th class="num">实际分成金额(美元)</th><th class="num">实际分成金额(按结算币种)</th><th class="num">汇率</th><th>预结单生成时间</th><th>结算单&amp;发票上传时间</th>
+              <th class="num">本期分成金额(美元)</th><th class="num">本期应抵扣保底(美元)</th><th class="num">抵扣保底后分成(美元)</th><th class="num">抵扣保底后分成(结算币种)</th><th class="num">扣除税金(结算币种)</th><th class="num">实际应付金额(结算币种)</th><th>预结单生成时间</th><th>结算单&amp;发票上传时间</th>
             </tr></thead>
             <tbody>${preview.map(b => `<tr>
               <td>${b.entity}</td><td>${b.entityId}</td><td>${b.code}</td><td>${b.label}</td>
               <td>${b.partner}</td><td>${b.partnerId}</td><td>${b.signingEntity}</td><td>${b.settleType}</td><td>${b.currency}</td>
               <td>${b.invoiceType}</td><td>${b.taxRate}%</td><td>${b.invoiceContent}</td><td>${b.status}</td><td>${b.items.length}</td>
-              <td class="num">${money(b.amountUSD)}</td><td class="num">${billFmt(b, b.amount)}</td><td class="num">${b.currency === '人民币' ? b.fxRate.toFixed(4) : ''}</td>
+              <td class="num">${money(b.grossUSD)}</td><td class="num">${money(b.deductionUSD)}</td><td class="num">${money(b.preTaxUSD)}</td><td class="num">${billFmt(b, b.preTaxAmount)}</td><td class="num">${billFmt(b, b.taxAmount)}</td><td class="num">${billFmt(b, b.amount)}</td>
               <td>${b.generatedAt}</td><td>${b.uploadedAt || '—'}</td>
             </tr>`).join('')}</tbody>
           </table></div>
@@ -3255,8 +3323,8 @@
       document.getElementById('export-menu')?.classList.remove('open');
       const rows = currentMetas.slice();
       const preview = rows.slice(0, 50);
-      document.getElementById('modal-root').innerHTML = `<div class="modal-mask" onclick="if(event.target===this)closeModal()"><div class="modal" style="width:min(1560px,96vw)" role="dialog" aria-modal="true" aria-label="短剧结算单导出">
-        <div class="modal-head"><div class="modal-title">短剧结算单导出</div><button class="modal-close" onclick="closeModal()">×</button></div>
+      document.getElementById('modal-root').innerHTML = `<div class="modal-mask" onclick="if(event.target===this)closeModal()"><div class="modal" style="width:min(1560px,96vw)" role="dialog" aria-modal="true" aria-label="结算元数据导出">
+        <div class="modal-head"><div class="modal-title">结算元数据导出</div><button class="modal-close" onclick="closeModal()">×</button></div>
         <div class="modal-body">
           <div class="export-hint">导出当前列表中筛选的所有分成元数据。导出表单样式为：</div>
           <div class="export-scroll"><table>
@@ -3264,8 +3332,8 @@
               <th>收款主体</th><th>主体ID</th><th>结算单ID</th><th>结算单结算时间</th><th>实际结算时间</th><th>剧本编号</th><th>剧本名称</th><th>合同名称</th><th>合同编号</th>
               <th>合作类型</th><th>合作商名称</th><th>合作商ID</th><th>结算方主体</th><th>结算方式</th><th>结算币种</th>
               <th>发票类型</th><th>开票税率</th><th>开票内容</th>
-              <th>结算状态</th><th>保底规则</th><th>保底金额(美元)</th><th>是否扣减保底</th><th>分成策略</th>
-              <th class="num">热度值（结算时间内总和）</th><th class="num">本期应分成金额(美元)</th><th class="num">扣减保底(美元)</th><th class="num">分成金额（税前）(美元)</th><th class="num">应减税额(美元)</th><th class="num">实际分成金额(美元)</th><th class="num">实际分成金额(结算币种)</th><th class="num">汇率</th>
+              <th>结算状态</th><th style="text-align:center">保底规则</th><th>保底金额(美元)</th><th>是否扣减保底</th><th>分成策略</th>
+              <th class="num">热度值（结算时间内总和）</th><th class="num">本期分成金额(美元)</th><th class="num">本期应抵扣保底(美元)</th><th class="num">抵扣保底后分成(美元)</th><th class="num">抵扣保底后分成(结算币种)</th><th class="num">扣除税金(结算币种)</th><th class="num">实际应付金额(结算币种)</th>
             </tr></thead>
             <tbody>${preview.map(m => `<tr>
               <td>${m.entity}</td><td>${m.entityId}</td><td>${m.billCode || '—'}</td><td>${m.label}</td><td>${m.settleStart} 至 ${m.settleEnd}</td>
@@ -3273,12 +3341,12 @@
               <td>${m.cooperation}</td>
               <td>${m.partner}</td><td>${m.partnerId}</td><td>${m.signingEntity}</td><td>${m.settleType}</td>
               <td>${m.currency}</td><td>${m.invoiceType}</td><td>${m.taxRate}%</td><td>${m.invoiceContent}</td><td>${m.displayStatus || m.status}</td><td>${m.guaranteeType}</td>
-              <td>${guaranteeUsdValue(m)}</td><td>${m.deduct ? '是' : '否'}</td>
+              <td>${guaranteeUsdValue(m)}${m.guarantee && m.deductionUSD > 0 ? fxLine(m.currency, m.fxMonth, m.fxRate) : ''}</td><td>${m.deduct ? '是' : '否'}</td>
               <td class="strat-lines"><div>${m.strategyName}</div><div>${m.channel}</div><div>分成比例：${percent(m.ratio)}</div></td>
               <td class="num">${formatHeat(m.heat)}</td><td class="num">${money(m.grossUSD)}</td>
-              <td class="num">${m.deduction ? money(m.deductionUSD) : '—'}</td><td class="num">${money(m.preTaxUSD)}</td>
-              <td class="num">${money(m.taxUSD)}</td><td class="num">${money(m.netUSD)}</td>
-              <td class="num">${formatAmount(m, m.net)}</td><td class="num">${m.currency === '人民币' ? m.fxRate.toFixed(4) : ''}</td>
+              <td class="num">${m.deductionUSD ? money(m.deductionUSD) : '—'}</td><td class="num">${money(m.preTaxUSD)}</td>
+              <td class="num">${formatAmount(m, m.preTax)}${fxLine(m.currency, m.fxMonth, m.fxRate)}</td><td class="num">${formatAmount(m, m.tax)}</td>
+              <td class="num">${formatAmount(m, m.net)}</td>
             </tr>`).join('')}</tbody>
           </table></div>
           <div class="export-count">共 ${rows.length} 条，演示仅展示前 ${preview.length} 条</div>
@@ -3318,7 +3386,7 @@
       document.getElementById('modal-root').innerHTML = `<div class="modal-mask" onclick="if(event.target===this)closeModal()"><div class="modal modal-small" role="dialog" aria-modal="true" aria-label="共用保底详情">
         <div class="modal-head"><div class="modal-title">共用保底详情</div><button class="modal-close" onclick="closeModal()">×</button></div>
         <div class="modal-body">
-          <div class="guarantee-summary"><div class="guarantee-summary-label">共用保底金额</div><div class="guarantee-summary-value">${formatAmount(script, script.guarantee)}</div></div>
+          <div class="guarantee-summary"><div class="guarantee-summary-label">共用保底金额</div><div class="guarantee-summary-value">${money(script.guarantee)}</div>${isCNY(script) && script.cycles.length && script.cycles.some(c => c.deductionUSD > 0) ? fxWithHelp(script.currency, script.cycles[0].start.slice(0, 7), script.cycles[0].exchangeRate) : ''}</div>
           <div class="modal-section-title">共用该保底的其他剧本</div>
           <table class="mini-table"><thead><tr><th>剧本编号</th><th>剧本名称</th></tr></thead><tbody>
             ${peers.map(item => `<tr><td>${item.id}</td><td>${item.name}</td></tr>`).join('') || '<tr><td colspan="2" class="muted">暂无其他共用剧本</td></tr>'}
@@ -3336,16 +3404,15 @@
       group.forEach(item => item.cycles.forEach(cycle => { if (cycle.guaranteeDeduction > 0) usage.push({ script: item, cycle }); }));
       usage.sort((a, b) => a.cycle.statementTime - b.cycle.statementTime);
       const currency = group[0] ? group[0].currency : script.currency;
-      const fmt = cents => currency === '人民币' ? cny(cents) : money(cents);
       document.getElementById('modal-root').innerHTML = `<div class="modal-mask" onclick="if(event.target===this)closeModal()"><div class="modal modal-medium" role="dialog" aria-modal="true" aria-label="共用保底使用明细">
         <div class="modal-head"><div class="modal-title">共用保底使用明细</div><button class="modal-close" onclick="closeModal()">×</button></div>
         <div class="modal-body">
-          <div class="guarantee-summary"><div class="guarantee-summary-label">共用保底金额</div><div class="guarantee-summary-value">${fmt(script.guarantee)}</div></div>
+          <div class="guarantee-summary"><div class="guarantee-summary-label">共用保底金额</div><div class="guarantee-summary-value">${money(script.guarantee)}</div></div>
           <div class="modal-section-title">保底使用明细</div>
           <table class="mini-table"><thead><tr><th>结算时间</th><th>剧本编号</th><th>剧本名称</th><th style="text-align:right">占用保底</th></tr></thead><tbody>
             ${usage.map(item => {
               const isCurrent = item.script.id === script.id && item.cycle.id === cycleId;
-              return `<tr class="${isCurrent ? 'usage-current' : ''}"><td>${item.cycle.label}</td><td>${item.script.id}</td><td>${item.script.name}</td><td style="text-align:right">${fmt(item.cycle.guaranteeDeduction)}</td></tr>`;
+              return `<tr class="${isCurrent ? 'usage-current' : ''}"><td>${item.cycle.label}</td><td>${item.script.id}</td><td>${item.script.name}</td><td style="text-align:right">${money(item.cycle.guaranteeDeduction)}</td></tr>`;
             }).join('') || '<tr><td colspan="4" class="muted">暂无占用记录</td></tr>'}
           </tbody></table>
         </div>
@@ -3359,11 +3426,11 @@
       const ratio = percent(rule.ratio);
       const guaranteeText = script.guaranteeType === '无保底'
         ? '这部剧没有保底，算出来多少就结算多少。'
-        : `合同有 ${formatAmount(script, script.guarantee)} 的${script.guaranteeType === '共用保底' ? '共用' : '独立'}保底，先从这笔钱里扣，扣完剩下的才是本期实际分成金额；额度扣完就不再扣。`;
+        : `合同有 ${money(script.guarantee)} 的${script.guaranteeType === '共用保底' ? '共用' : '独立'}保底（美元），从本期分成金额（美元）里扣，扣完剩下的就是抵扣保底后分成（美元）；额度扣完就不再扣。`;
       const fxText = isCNY(script)
-        ? '结算币种是人民币，所以本期应分成会先按当期汇率换成人民币，再用人民币保底去扣，最终实际分成金额就是人民币，不再二次换算。'
+        ? '结算币种是人民币，所以抵扣保底后分成（美元）要先按当期汇率折算成人民币，再计算扣除税金，最终实际应付金额就是人民币。'
         : '';
-      return `这部剧按【${rule.name}】结算：本期热度值先按平台统一口径折算成结算金额，再乘 ${ratio} 得到本期应分成。${guaranteeText}如果本期应分成不够扣保底，本期按 0 结算，没扣完的额度留到下一期继续扣。${fxText}`;
+      return `这部剧按【${rule.name}】结算：热度值乘分成比例得到本期分成金额（美元）。${guaranteeText}如果本期分成金额不够扣保底，本期按 0 结算，没扣完的额度留到下一期继续扣。${fxText}`;
     }
 
     // ===== 剧分成详情与周期表 =====
@@ -3406,47 +3473,43 @@
       const isExt = scriptDetailMode === 'external';
       const sourceCycles = isExt ? script.extCycles : script.cycles;
       const cycles = sourceCycles.filter(c => !cycleMonth || (c.start.slice(0, 7) <= cycleMonth && c.end.slice(0, 7) >= cycleMonth));
+      const cur = script.currency;
+      const showCnyCol = isCNY(script);
       const toolbar = `<div class="revenue-toolbar">
         <div class="field"><label>结算时间</label><input id="cycle-month" class="input" type="month" style="width:170px" value="${cycleMonth}"></div>
         <div class="filter-actions"><button class="btn btn-primary" onclick="applyCycleMonth()">查询</button><button class="btn" onclick="resetCycleMonth()">重置</button></div>
       </div>`;
+      const amtThs = `<th class="num">本期分成金额<span class="th-note">美元</span></th><th class="num">本期应抵扣保底<span class="th-note">美元</span></th><th class="num">抵扣保底后分成<span class="th-note">美元</span></th>${showCnyCol ? `<th class="num">抵扣保底后分成<span class="th-note">${cur}</span></th>` : ''}<th class="num">扣除税金<span class="th-note">${cur}</span></th><th class="num">实际应付金额<span class="th-note">${cur}</span></th>`;
+      const amtTds = c => `<td class="num"><span class="money">${money(c.grossUSD)}</span></td><td class="num">${cycleDeductionUsdCell(script, c, !isExt)}</td><td class="num"><span class="money">${money(c.preTaxUSD)}</span></td>${showCnyCol ? `<td class="num"><span class="money">${formatAmount(script, c.preTax)}</span>${fxLine(script.currency, c.start.slice(0, 7), c.exchangeRate)}</td>` : ''}<td class="num"><span class="money">${formatAmount(script, c.tax)}</span></td><td class="num"><span class="money strong">${formatAmount(script, c.net)}</span></td>`;
       if (!isExt) {
-        return `${toolbar}<div class="table-wrap"><table class="cycle-table cycle-with-meta" style="min-width:1298px">
-        <colgroup><col style="width:190px"><col style="width:154px"><col style="width:110px"><col style="width:116px"><col style="width:128px"><col style="width:104px"><col style="width:132px"><col style="width:94px"><col style="width:100px"><col style="width:170px"></colgroup>
+        const colSpan = showCnyCol ? 10 : 9;
+        return `${toolbar}<div class="table-wrap"><table class="cycle-table cycle-with-meta" style="min-width:${showCnyCol ? 1400 : 1280}px">
+        <colgroup><col style="width:190px"><col style="width:154px"><col style="width:110px"><col style="width:116px"><col style="width:122px"><col style="width:130px"><col style="width:118px">${showCnyCol ? '<col style="width:140px">' : ''}<col style="width:104px"><col style="width:150px"></colgroup>
         <thead><tr>
           <th class="cycle-meta-col">元数据ID</th><th class="cycle-period-col">结算时间</th><th class="status-cell">状态</th><th class="num">热度值<span class="th-note">结算时间内总和</span></th>
-          <th class="num">本期应分成金额<span class="th-note">美元</span></th><th class="num">扣减保底<span class="th-note">美元</span></th><th class="num">分成金额（税前）<span class="th-note">美元</span></th><th class="num">应减税额<span class="th-note">美元</span></th><th class="num">实际分成金额<span class="th-note">美元</span></th><th class="num">实际分成金额<span class="th-note">按结算币种</span></th>
+          ${amtThs}
         </tr></thead>
         <tbody>${cycles.map(c => `<tr>
           <td class="cycle-meta-col"><span class="meta-id-text">${c.id}</span></td>
           <td class="cycle-period-col"><span class="cycle-period">${c.label}</span>${(c.settleStart && (c.settleStart !== c.start || c.settleEnd !== c.end)) ? `<div class="period-actual">实际 ${c.settleStart} 至 ${c.settleEnd}</div>` : ''}</td>
           <td class="status-cell">${settlementStatusTag(c.displayStatus || c.status)}<div class="bill-code">${c.billCode || '—'}</div></td>
           <td class="num"><span class="heat-value">${formatHeat(c.heat)}</span></td>
-          <td class="num"><span class="money">${money(c.grossUSD)}</span></td>
-          <td class="num">${cycleDeductionUsdCell(script, c, true)}</td>
-          <td class="num"><span class="money">${money(c.preTaxUSD)}</span></td>
-          <td class="num"><span class="money">${money(c.taxUSD)}</span></td>
-          <td class="num"><span class="money strong">${money(c.netUSD)}</span></td>
-          <td class="num"><span class="money strong cycle-payable">${formatAmount(script, c.payableCNY)}</span>${isCNY(script) ? `<div class="fx-line">汇率 ${c.start.slice(0, 7)}：${c.exchangeRate.toFixed(4)}</div>` : ''}</td>
-        </tr>`).join('') || '<tr><td colspan="10"><div class="empty">该月份无数据</div></td></tr>'}</tbody>
+          ${amtTds(c)}
+        </tr>`).join('') || `<tr><td colspan="${colSpan}"><div class="empty">该月份无数据</div></td></tr>`}</tbody>
       </table></div>`;
       }
-      return `${toolbar}<div class="table-wrap"><table class="cycle-table" style="min-width:1108px">
-        <colgroup><col style="width:170px"><col style="width:125px"><col style="width:140px"><col style="width:115px"><col style="width:150px"><col style="width:105px"><col style="width:150px"><col style="width:153px"></colgroup>
+      const colSpan = showCnyCol ? 8 : 7;
+      return `${toolbar}<div class="table-wrap"><table class="cycle-table" style="min-width:${showCnyCol ? 1160 : 1040}px">
+        <colgroup><col style="width:170px"><col style="width:125px"><col style="width:122px"><col style="width:130px"><col style="width:118px">${showCnyCol ? '<col style="width:140px">' : ''}<col style="width:104px"><col style="width:150px"></colgroup>
         <thead><tr>
           <th class="cycle-period-col">结算时间</th><th class="num">热度值<span class="th-note">结算时间内总和</span></th>
-          <th class="num">本期应分成金额<span class="th-note">美元</span></th><th class="num">扣减保底<span class="th-note">美元</span></th><th class="num">分成金额（税前）<span class="th-note">美元</span></th><th class="num">应减税额<span class="th-note">美元</span></th><th class="num">实际分成金额<span class="th-note">美元</span></th><th class="num">实际分成金额<span class="th-note">按结算币种</span></th>
+          ${amtThs}
         </tr></thead>
         <tbody>${cycles.map(c => `<tr>
           <td class="cycle-period-col"><span class="cycle-period">${c.label}</span>${(c.settleStart && (c.settleStart !== c.start || c.settleEnd !== c.end)) ? `<div class="period-actual">实际 ${c.settleStart} 至 ${c.settleEnd}</div>` : ''}</td>
           <td class="num"><span class="heat-value">${formatHeat(c.heat)}</span></td>
-          <td class="num"><span class="money">${money(c.grossUSD)}</span></td>
-          <td class="num">${cycleDeductionUsdCell(script, c, false)}</td>
-          <td class="num"><span class="money">${money(c.preTaxUSD)}</span></td>
-          <td class="num"><span class="money">${money(c.taxUSD)}</span></td>
-          <td class="num"><span class="money strong">${money(c.netUSD)}</span></td>
-          <td class="num"><span class="money strong cycle-payable">${formatAmount(script, c.payableCNY)}</span>${isCNY(script) ? `<div class="fx-line">汇率 ${c.start.slice(0, 7)}：${c.exchangeRate.toFixed(4)}</div>` : ''}</td>
-        </tr>`).join('') || '<tr><td colspan="8"><div class="empty">该月份无数据</div></td></tr>'}</tbody>
+          ${amtTds(c)}
+        </tr>`).join('') || `<tr><td colspan="${colSpan}"><div class="empty">该月份无数据</div></td></tr>`}</tbody>
       </table></div>`;
     }
     function revenueTabTable(script) {
@@ -3506,7 +3569,7 @@
             <div><div class="info-label">结算币种</div><div class="info-value">${script.currency}</div></div>
             <div><div class="info-label">发票类型</div><div class="info-value">${script.invoiceType}</div></div>
             <div><div class="info-label">开票税率</div><div class="info-value">${script.taxRate}%</div></div>
-            ${isExt ? '' : `<div><div class="info-label">保底规则</div><div class="info-value">${script.guaranteeType}${script.guarantee ? ` · ${formatAmount(script, script.guarantee)}` : ''}${script.guaranteeType === '共用保底' ? `<button class="link-btn" style="margin-left:8px" onclick="openSharedGuarantee('${script.id}')">查看</button>` : ''}</div></div><div><div class="info-label">是否扣减保底</div><div class="info-value">${script.deduct ? '是' : '否'}</div></div>`}
+            ${isExt ? '' : `<div><div class="info-label">保底规则</div><div class="info-value">${script.guaranteeType}${script.guarantee ? ` · ${money(script.guarantee)}` : ''}${script.guaranteeType === '共用保底' ? `<button class="link-btn" style="margin-left:8px" onclick="openSharedGuarantee('${script.id}')">查看</button>` : ''}</div></div><div><div class="info-label">是否扣减保底</div><div class="info-value">${script.deduct ? '是' : '否'}</div></div>`}
             <div><div class="info-label">结算方式</div><div class="info-value">${script.settleType}</div></div>
           </div>
         </div>
