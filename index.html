@@ -2464,8 +2464,8 @@
       const checkCol = editable ? '<col style="width:36px">' : '';
       const metaCol = '<col style="width:184px"><col style="width:96px">';
       const internalCols = '<col style="width:116px"><col style="width:90px"><col style="width:176px"><col style="width:88px"><col style="width:180px"><col style="width:62px"><col style="width:118px"><col style="width:104px"><col style="width:110px"><col style="width:116px">' + (showCnyCol ? '<col style="width:130px">' : '') + '<col style="width:96px"><col style="width:102px"><col style="width:66px">';
-      const extCols = '<col style="width:110px"><col style="width:84px"><col style="width:156px"><col style="width:64px"><col style="width:72px"><col style="width:100px"><col style="width:100px"><col style="width:112px">' + (showCnyCol ? '<col style="width:120px">' : '') + '<col style="width:84px"><col style="width:100px"><col style="width:66px">';
-      const tableMin = isExt ? (showCnyCol ? 1260 : 1140) : (editable ? (showCnyCol ? 1780 : 1650) : (showCnyCol ? 1740 : 1610));
+      const extCols = '<col style="width:110px"><col style="width:156px"><col style="width:64px"><col style="width:72px"><col style="width:84px"><col style="width:100px"><col style="width:100px"><col style="width:112px">' + (showCnyCol ? '<col style="width:120px">' : '') + '<col style="width:84px"><col style="width:100px">';
+      const tableMin = isExt ? (showCnyCol ? 1190 : 1080) : (editable ? (showCnyCol ? 1780 : 1650) : (showCnyCol ? 1740 : 1610));
       const checkTh = editable ? '<th class="detail-check-col detail-check-sticky"><input class="row-check" id="detail-meta-select-all" type="checkbox" aria-label="全选元数据" onchange="toggleDetailMetaSelectAll(this.checked)"></th>' : '';
       document.getElementById('main').innerHTML = `
         <div class="page-heading detail-heading">
@@ -2547,10 +2547,10 @@
               ${checkTh}
               ${isExt ? '' : '<th class="sticky-l0">元数据ID</th>'}
               <th class="${isExt ? 'sticky-l0' : 'sticky-l1'}">剧本信息</th>
-              <th>结算时间</th><th class="num">热度值<span class="th-note">结算时间内总和</span></th><th>关联合同</th><th>合作类型</th>${isExt ? '<th class="num">分成比例</th>' : '<th style="text-align:center">保底规则</th><th>是否扣减保底</th><th>分成策略</th>'}
+              ${isExt ? '<th>结算时间</th><th>关联合同</th><th>合作类型</th><th class="num">分成比例</th><th class="num">热度值<span class="th-note">结算时间内总和</span></th>' : '<th>结算时间</th><th class="num">热度值<span class="th-note">结算时间内总和</span></th><th>关联合同</th><th>合作类型</th><th style="text-align:center">保底规则</th><th>是否扣减保底</th><th>分成策略</th>'}
               <th class="num">本期分成金额<span class="th-note">美元</span></th><th class="num">本期应抵扣保底<span class="th-note">美元</span></th>
               <th class="num">抵扣保底后分成<span class="th-note">美元</span></th>${showCnyCol ? `<th class="num">抵扣保底后分成<span class="th-note">${bill.currency}</span></th>` : ''}<th class="num">扣除税金<span class="th-note">${bill.currency}</span></th><th class="num">实际应付金额<span class="th-note">${bill.currency}</span></th>
-              <th class="op-sticky">操作</th>
+              ${isExt ? '' : '<th class="op-sticky">操作</th>'}
             </tr></thead>
             <tbody>${(() => {
               if (isExt) {
@@ -2569,24 +2569,21 @@
                   const preSum = sum(m => m.preTax);
                   const taxSum = sum(m => m.tax);
                   const netSum = sum(m => m.net);
-                  const firstSc = list[0].drama;
-                  const isShared = firstSc.guaranteeType === '共用保底';
                   return list.map((item, i) => {
                     const sc = item.drama;
                     const head = `<td class="sticky-l0"><div class="script-cell-simple"><span class="script-name">${sc.name}</span><div class="script-id">${sc.id}</div></div></td>
                 <td class="settle-time-cell"><div>${item.settleStart}</div><div>至 ${item.settleEnd}</div></td>
-                <td class="num"><span class="heat-value">${formatHeat(item.heat)}</span></td>
                 <td class="contract-cell"><div class="contract-name" title="${esc(sc.contractName)}">${sc.contractName}</div><div class="contract-code">${sc.contractCode}</div></td>
                 <td><span class="coop-mode">${sc.cooperation}</span></td>
                 <td class="num"><strong class="rule-ratio">${percent(sc.rules[0].ratio)}</strong></td>
+                <td class="num"><span class="heat-value">${formatHeat(item.heat)}</span></td>
                 <td class="num"><span class="money">${money(item.grossUSD)}</span></td>`;
-                    if (i !== 0) return `<tr>${head}<td class="op-sticky"><button class="btn btn-small" onclick="go('#/ext-script/${sc.demoId}')">详情</button></td></tr>`;
-                    const tail = `<td class="num" rowspan="${n}">${dedSum ? `<span class="money">${money(dedSum)}</span>` : '<span class="muted">—</span>'}${isShared ? `<button class="link-btn deduction-more" onclick="openBillSharedUsage('${esc(bill.id)}','${esc(firstSc.id)}')">查看</button>` : ''}</td>
+                    if (i !== 0) return `<tr>${head}</tr>`;
+                    const tail = `<td class="num" rowspan="${n}">${dedSum ? `<span class="money">${money(dedSum)}</span>` : '<span class="muted">—</span>'}</td>
                 <td class="num" rowspan="${n}"><span class="money">${money(preUSum)}</span></td>
                 ${showCnyCol ? `<td class="num" rowspan="${n}"><span class="money">${fmt(preSum)}</span>${fxLine(bill.currency, bill.fxMonth, bill.fxRate)}</td>` : ''}
                 <td class="num" rowspan="${n}"><span class="money">${fmt(taxSum)}</span></td>
-                <td class="num" rowspan="${n}"><span class="money strong">${fmt(netSum)}</span></td>
-                <td class="op-sticky" rowspan="${n}"><button class="btn btn-small" onclick="go('#/ext-script/${firstSc.demoId}')">详情</button></td>`;
+                <td class="num" rowspan="${n}"><span class="money strong">${fmt(netSum)}</span></td>`;
                     return `<tr>${head}${tail}</tr>`;
                   }).join('');
                 }).join('');
@@ -3223,24 +3220,23 @@
         </div>
         <div class="card list-card">
           <div id="ext-bill-batch-area" class="batch-area"></div>
-          <div class="table-wrap"><table class="list-table bill-list-table" style="min-width:998px">
-            <colgroup><col style="width:36px"><col style="width:100px"><col style="width:120px"><col style="width:168px"><col style="width:104px"><col style="width:112px"><col style="width:64px"><col style="width:64px"><col style="width:150px"><col style="width:80px"></colgroup>
+          <div class="table-wrap"><table class="list-table bill-list-table" style="min-width:900px">
+            <colgroup><col style="width:36px"><col style="width:100px"><col style="width:120px"><col style="width:168px"><col style="width:112px"><col style="width:64px"><col style="width:64px"><col style="width:150px"><col style="width:80px"></colgroup>
             <thead><tr>
               <th class="check-sticky"><input class="row-check" id="ext-bill-select-all" type="checkbox" aria-label="全选" onchange="toggleExtBillSelectAll(this.checked)"></th>
-              <th class="bill-col bill-id-col">结算单ID</th><th class="bill-col bill-period-col">结算时间</th><th class="bill-col bill-entity-col">收款主体</th><th class="bill-status-col">结算状态</th><th>结算方主体</th><th>结算方式</th><th>结算币种</th><th class="num">实际应付金额<span class="th-note">结算币种</span></th><th class="op-sticky">操作</th>
+              <th class="bill-col bill-id-col">结算单ID</th><th class="bill-col bill-period-col">结算时间</th><th class="bill-col bill-entity-col">收款主体</th><th>结算方主体</th><th>结算方式</th><th>结算币种</th><th class="num">实际应付金额<span class="th-note">结算币种</span></th><th class="op-sticky">操作</th>
             </tr></thead>
             <tbody>${filtered.map(b => `<tr>
               <td class="check-sticky"><input class="row-check ext-bill-check" type="checkbox" data-id="${esc(b.id)}" aria-label="选择结算单" ${extSelectedBillIds.has(b.id) ? 'checked' : ''} onchange="toggleExtBillSelect('${esc(b.id)}',this.checked)"></td>
               <td class="bill-col bill-id-col"><span class="bill-id">${b.code}</span></td>
               <td class="bill-col bill-period-col"><div class="period-two"><div>${b.start}</div><div>至 ${b.end}</div></div></td>
               <td class="bill-col bill-entity-col"><div class="payee-cell" title="${esc(b.entity)}"><div class="payee-name">${b.entity}</div><div class="payee-sub">开户行：${(PAYEE_BANK[b.entity] || {}).bank || '—'}</div><div class="payee-sub">银行卡号：${(PAYEE_BANK[b.entity] || {}).account || '—'}</div></div></td>
-              <td class="bill-status-col">${settlementStatusTag(b.status)}</td>
               <td class="wrap2"><span class="signing-entity">${b.signingEntity}</span></td>
               <td><span class="settlement-label">${b.settleType}</span></td>
               <td><span class="settlement-currency">${b.currency}</span></td>
               <td class="num">${b.currency === '人民币' ? `<span class="money strong">${cny(b.amount)}</span><div class="fx-line">汇率 ${b.fxMonth}：${b.fxRate.toFixed(4)}</div>` : `<span class="money strong">${money(b.amount)}</span>`}</td>
               <td class="op-sticky"><button class="btn btn-small" onclick="go('#/ext-bill/${encodeURIComponent(b.id)}')">详情</button></td>
-            </tr>`).join('') || `<tr><td colspan="10"><div class="empty">暂无数据</div></td></tr>`}</tbody>
+            </tr>`).join('') || `<tr><td colspan="9"><div class="empty">暂无数据</div></td></tr>`}</tbody>
           </table></div>
         </div>`;
       syncExtBillBatchUI();
