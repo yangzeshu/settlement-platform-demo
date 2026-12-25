@@ -1028,7 +1028,7 @@
     let logScopeBillId = null;
     let logFilters = { code: '', metaId: '', operator: '', start: '', end: '', action: '' };
     let metaLogFilters = { code: '', billCode: '', drama: '', operator: '', start: '', end: '', action: '' };
-    const LOG_ACTIONS = ['生成结算单', '新增元数据', '删除元数据', '删除结算单', '下载预结单', '上传结算单&发票', '上传结算单(双章版)', '下载结算单(双章版)', '推送结算单', '标记待核算', '标记已结算', '下载结算单&发票'];
+    const LOG_ACTIONS = ['生成结算单', '新增元数据', '删除元数据', '删除结算单', '下载预结单', '上传结算单&发票', '确认结算单', '上传结算单(双章版)', '下载结算单(双章版)', '推送结算单', '标记待核算', '标记已结算', '下载结算单&发票'];
     const META_LOG_ACTIONS = ['标记待核算', '标记问题数据', '生成结算单', '加入结算单', '从结算单中移除', '标记已结算'];
 
     let dailyPage = 1;
@@ -1204,6 +1204,10 @@
         }
         if (uploaded) {
           pushLog({ billId, billCode: code, code, action: '上传结算单&发票', operator: '商务-李婷', time: uploadTime });
+        }
+        if (status === '结算中') {
+          const confirmTime = `${addDays(first.end, 10)} 11:00`;
+          pushLog({ billId, billCode: code, code, action: '确认结算单', operator: '商务-李婷', time: confirmTime });
         }
         if (dualSealUploaded) {
           pushLog({ billId, billCode: code, code, action: '上传结算单(双章版)', operator: '商务-李婷', time: dualSealUploadTime });
@@ -2203,7 +2207,6 @@
       const st = billStates.get(id);
       if (st) {
         st.uploadedAt = time;
-        if (st.status === '已核算待结算') st.status = '结算中';
       }
       pushLog({ billId: id, billCode: bill.code, code: bill.code, action: '上传结算单&发票', operator: '商务-李婷', time });
       showToast('已上传结算单&发票');
@@ -2243,7 +2246,7 @@
       const imported = [];
       pending.forEach(b => {
         const st = billStates.get(b.id);
-        if (st) { st.uploadedAt = time; st.status = '结算中'; }
+        if (st) { st.uploadedAt = time; }
         pushLog({ billId: b.id, billCode: b.code, code: b.code, action: '上传结算单&发票', operator: '商务-李婷', time });
         imported.push(b.code);
       });
@@ -2493,13 +2496,25 @@
                 ${isExt && (bill.status === '已核算待结算' || bill.status === '结算中') ? `<button class="btn btn-small ${bill.uploadedAt ? '' : 'btn-primary'}" onclick="uploadBillDocs('${esc(bill.id)}','detail','${mode}')">${bill.uploadedAt ? '重新上传结算单&amp;发票' : '上传结算单&amp;发票'}</button>` : ''}
               </div>
             </div>
-            ${isExt ? '' : `<div class="doc-block">
-              <div class="doc-label">结算单(双章版)</div>
-              <div class="doc-row">
-                <span class="doc-time">${bill.dualSealUploadedAt || '—'}</span>
-                ${bill.dualSealUploadedAt ? `<button class="btn btn-small" onclick="downloadDualSealById('${esc(bill.id)}')">下载结算单(双章版)</button>` : (bill.status === '结算中' ? `<button class="btn btn-small btn-primary" onclick="uploadDualSealDocs('${esc(bill.id)}','detail')">上传结算单(双章版)</button>` : '')}
-              </div>
-            </div>`}
+            ${(() => {
+              if (isExt) {
+                if (bill.status !== '已结算' || !bill.dualSealUploadedAt) return '';
+                return `<div class="doc-block">
+                  <div class="doc-label">结算单(双章版)</div>
+                  <div class="doc-row">
+                    <span class="doc-time">${bill.dualSealUploadedAt}</span>
+                    <button class="btn btn-small" onclick="downloadDualSealById('${esc(bill.id)}')">下载结算单(双章版)</button>
+                  </div>
+                </div>`;
+              }
+              return `<div class="doc-block">
+                <div class="doc-label">结算单(双章版)</div>
+                <div class="doc-row">
+                  <span class="doc-time">${bill.dualSealUploadedAt || '—'}</span>
+                  ${bill.dualSealUploadedAt ? `<button class="btn btn-small" onclick="downloadDualSealById('${esc(bill.id)}')">下载结算单(双章版)</button>` : (bill.status === '结算中' ? `<button class="btn btn-small btn-primary" onclick="uploadDualSealDocs('${esc(bill.id)}','detail')">上传结算单(双章版)</button>` : '')}
+                </div>
+              </div>`;
+            })()}
           </div>
         </div>
         <div class="card base-info-card">
@@ -3084,6 +3099,27 @@
       buildData();
       return BILLS.filter(extAllowedBill);
     }
+    function confirmSettleBills() {
+      if (!extSelectedBillIds.size) { showToast('请先选择结算单'); return; }
+      buildData();
+      const selected = extBills().filter(b => extSelectedBillIds.has(b.id) && b.status === '已核算待结算');
+      if (!selected.length) { showToast('请先选择已核算待结算的结算单'); return; }
+      const notUploaded = selected.filter(b => !b.uploadedAt);
+      if (notUploaded.length) {
+        openAlert('无法确认结算单', `以下结算单尚未上传结算单&发票，请先上传后再确认：\n${notUploaded.map(b => b.code).join('、')}`);
+        return;
+      }
+      const time = nowDateTime();
+      selected.forEach(b => {
+        const st = billStates.get(b.id);
+        if (st) st.status = '结算中';
+        pushLog({ billId: b.id, billCode: b.code, code: b.code, action: '确认结算单', operator: '商务-李婷', time });
+      });
+      extSelectedBillIds.clear();
+      buildData();
+      renderExtBillList();
+      showToast(`已确认 ${selected.length} 张结算单`);
+    }
     function extDownloadPreBills() {
       if (!extSelectedBillIds.size) { showToast('请先选择结算单'); return; }
       const selected = extBills().filter(item => extSelectedBillIds.has(item.id));
@@ -3108,6 +3144,20 @@
       });
       if (selected[0]) openDocsModal(selected[0]);
     }
+    function extDownloadDualSealDocs() {
+      if (!extSelectedBillIds.size) { showToast('请先选择结算单'); return; }
+      const selected = extBills().filter(item => extSelectedBillIds.has(item.id));
+      const notDualSeal = selected.filter(item => !item.dualSealUploadedAt);
+      if (notDualSeal.length) {
+        openAlert('无法下载结算单(双章版)', `以下结算单尚未上传结算单(双章版)：\n${notDualSeal.map(b => b.code).join('、')}`);
+        return;
+      }
+      const time = nowDateTime();
+      selected.forEach(bill => {
+        pushLog({ billId: bill.id, billCode: bill.code, code: bill.code, action: '下载结算单(双章版)', operator: '商务-李婷', time });
+      });
+      if (selected[0]) openDualSealModal(selected[0]);
+    }
     function toggleExtBillSelect(id, checked) {
       if (checked) extSelectedBillIds.add(id); else extSelectedBillIds.delete(id);
       syncExtBillBatchUI();
@@ -3126,11 +3176,11 @@
       const count = extSelectedBillIds.size;
       let buttons;
       if (extBillListTab === '已核算待结算') {
-        buttons = `<button class="btn btn-small" onclick="extDownloadPreBills()">下载预结单</button><button class="btn btn-small" onclick="demoImportBillDocs('external')">上传结算单&amp;发票</button>`;
+        buttons = `<button class="btn btn-small" onclick="extDownloadPreBills()">下载预结单</button><button class="btn btn-small" onclick="demoImportBillDocs('external')">上传结算单&amp;发票</button><button class="btn btn-small btn-primary" onclick="confirmSettleBills()">确认结算单</button>`;
       } else if (extBillListTab === '结算中') {
         buttons = `<button class="btn btn-small" onclick="extDownloadPreBills()">下载预结单</button><button class="btn btn-small" onclick="demoImportBillDocs('external')">上传结算单&amp;发票</button><button class="btn btn-small btn-primary" onclick="extDownloadDocs()">下载结算单&amp;发票</button>`;
       } else {
-        buttons = `<button class="btn btn-small" onclick="extDownloadPreBills()">下载预结单</button><button class="btn btn-small btn-primary" onclick="extDownloadDocs()">下载结算单&amp;发票</button>`;
+        buttons = `<button class="btn btn-small" onclick="extDownloadPreBills()">下载预结单</button><button class="btn btn-small btn-primary" onclick="extDownloadDocs()">下载结算单&amp;发票</button><button class="btn btn-small" onclick="extDownloadDualSealDocs()">下载结算单(双章版)</button>`;
       }
       area.innerHTML = `<div class="batch-actions">${buttons}</div>${count ? `<div class="batch-hint">已选择 ${count} 张结算单</div>` : ''}`;
     }
